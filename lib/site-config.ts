@@ -40,6 +40,7 @@ export const navLinks = [
   { href: "/gallery", label: "Gallery", main: false },
   { href: "/pricing", label: "Cost", main: false },
   { href: "/faq", label: "FAQ", main: false },
+  { href: "/contact", label: "Contact us", main: false },
 ] as const;
 
 /** Footer quick links, in the client's order. */

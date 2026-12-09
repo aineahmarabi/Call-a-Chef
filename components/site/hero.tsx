@@ -53,10 +53,10 @@ export function Hero() {
   const delay = { "--d": loader ? "1.15s" : "0.1s" } as CSSProperties;
 
   return (
-    <section id="hero" aria-labelledby="hero-h" style={delay} onMouseEnter={() => setHover(true)} onMouseLeave={() => setHover(false)} className="h-svh min-h-[40rem]">
+    <section id="hero" aria-labelledby="hero-h" style={delay} onMouseEnter={() => setHover(true)} onMouseLeave={() => setHover(false)} className="min-h-svh">
       {loader && <Preloader onDone={done} />}
 
-      <div className="relative isolate flex h-full flex-col overflow-hidden rounded-b-3xl bg-[#1a1a1a] text-white md:rounded-b-4xl">
+      <div className="relative isolate flex min-h-svh flex-col overflow-hidden rounded-b-3xl bg-[#1a1a1a] text-white md:rounded-b-4xl">
         {SLIDES.map((s, i) =>
           seen.includes(i) ? (
             <div key={s.file} aria-hidden className={cx("absolute inset-0 -z-20 transition-opacity duration-1000 ease-in-out", i === current ? "opacity-100" : "opacity-0")}>
@@ -91,7 +91,7 @@ export function Hero() {
             </div>
             <div className="hero-fade w-full shrink-0 md:mr-14 md:w-[30rem]" style={{ "--o": "0.7s" } as CSSProperties}>
               <div className="space-y-3 text-[1.0625rem] leading-relaxed text-white/85 md:text-base">
-                {HERO.intro.map((p) => (<p key={p}>{p}</p>))}
+                {HERO.intro.map((p, i) => (<p key={p} className={i > 0 ? "max-md:hidden" : undefined}>{p}</p>))}
               </div>
               <div className="mt-6 flex flex-wrap gap-3">
                 <Link href="/book-a-chef" className="btn bg-none! bg-white! text-ink! hover:bg-white/90!">
