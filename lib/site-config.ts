@@ -15,7 +15,10 @@ export const siteConfig = {
   // Footer credit. Leave `url` empty until the link is known: the credit then shows without a link.
   credit: { name: "Marabi Made It", url: "https://marabimadeit.co.ke" as string },
   // PLACEHOLDER: production URL for metadata / sitemap.
-  url: process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000",
+  // Set NEXT_PUBLIC_SITE_URL, or on Vercel the production address is picked up automatically.
+  url:
+    process.env.NEXT_PUBLIC_SITE_URL ||
+    (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "http://localhost:3000"),
   // [CLIENT TO CONFIRM] FAQ answers stay hidden in production until their text is confirmed.
   showUnconfirmed: process.env.NODE_ENV !== "production",
   // [CLIENT TO CONFIRM] Sections below stay hidden in production until `confirmed` is true.
