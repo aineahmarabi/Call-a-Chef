@@ -1,26 +1,530 @@
 @import "tailwindcss";
 
+/* =====================================================================
+   CALL A CHEF: design tokens
+   Two surfaces, one file.
+   - Marketing ("light, editorial, gallery-like"): paper / ink / saffron, scoped
+     to .site. Spec: design-system/MARKETING.md
+   - Admin ("Shopify-grade, quietly peculiar"): neutral greys, shadcn variable
+     names, light + dark. Spec: design-system/ADMIN.md
+   Components use tokens, never raw hex.
+   ===================================================================== */
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  /* ---------- Marketing primitives ---------- */
+  --ink: #1a1a1a;
+
+  /* ---------- Marketing v3: light, editorial (class .site) ---------- */
+  --paper: #f1f1f1; /* canvas: the admin background */
+  --paper-2: #ebebeb; /* quiet panel */
+  --ink-2: #5c5c5c; /* secondary text */
+  --ink-3: #8a8a8a; /* captions only */
+  --line: #e0e0e0; /* hairlines, input borders */
+  --whatsapp: #25d366; /* official WhatsApp green, used only on the floating chat button */
+  --saffron: #c2410c; /* the ONLY accent: 4.96:1 on paper */
+  --paper-on-ink: #f5f5f5;
+
+  /* ---------- Admin (light) ---------- */
+  --background: #f1f1f1; /* canvas */
+  --foreground: #303030;
+  --card: #ffffff;
+  --card-foreground: #303030;
+  --popover: #ffffff;
+  --popover-foreground: #303030;
+  --primary: #2a2a2a;
+  --primary-foreground: #ffffff;
+  --secondary: #ffffff;
+  --secondary-foreground: #303030;
+  --muted: #ebebeb; /* sidebar */
+  --muted-foreground: #616161;
+  --accent: #f7f7f7; /* hover */
+  --accent-foreground: #303030;
+  --destructive: #c70a24;
+  --border: #e3e3e3;
+  --input: #8a8a8a;
+  --ring: var(--saffron);
+  --sidebar: #ebebeb;
+  --topbar: #1a1a1a;
+  --radius: 0.75rem; /* 12px cards */
+
+  /* status dots */
+  --st-new: #3b82f6;
+  --st-menu: #8b5cf6;
+  --st-shopping: #f59e0b;
+  --st-chef: #14b8a6;
+  --st-completed: #16a34a;
+  --st-cancelled: #9ca3af;
+  --positive: #0c5132;
+  --negative: #8e1f0b;
+
+  /* chart */
+  --chart-1: var(--saffron);
+  --chart-2: #8a8a8a;
+  --field-border: #8a8a8a; /* controls: 3.5:1 on white, so a field is never lost on a card */
+}
+
+.dark {
+  --ink: #ededed;
+  --paper: #1a1a1a;
+  --paper-2: #1f1f1f;
+  --ink-2: #a8a8a8;
+  --ink-3: #8a8a8a;
+  --line: #333333;
+  --saffron: #ea6a2a;
+  --background: #1a1a1a;
+  --foreground: #e3e3e3;
+  --card: #262626;
+  --card-foreground: #e3e3e3;
+  --popover: #262626;
+  --popover-foreground: #e3e3e3;
+  --primary: #ffffff;
+  --primary-foreground: #1a1a1a;
+  --secondary: #303030;
+  --secondary-foreground: #e3e3e3;
+  --muted: #1f1f1f;
+  --muted-foreground: #a8a8a8;
+  --accent: #2e2e2e;
+  --accent-foreground: #e3e3e3;
+  --destructive: #fb7185;
+  --border: #333333;
+  --input: #5a5a5a;
+  --sidebar: #1f1f1f;
+  --topbar: #111111;
+  --positive: #5fd7a0;
+  --negative: #ff8f7a;
+  --chart-2: #6b6b6b;
+  --field-border: #7d7d7d;
 }
 
 @theme inline {
+  /* marketing */
+  --color-ink: var(--ink);
+
+  /* marketing v3 */
+  --color-paper: var(--paper);
+  --color-paper-2: var(--paper-2);
+  --color-ink-2: var(--ink-2);
+  --color-ink-3: var(--ink-3);
+  --color-line: var(--line);
+  --color-saffron: var(--saffron);
+  --color-paper-on-ink: var(--paper-on-ink);
+
+  /* legacy admin class names, mapped onto the new tokens */
+  --color-admin-bg: var(--background);
+  --color-admin-surface: var(--card);
+  --color-admin-fg: var(--foreground);
+  --color-admin-muted: var(--muted-foreground);
+  --color-admin-border: var(--border);
+  --color-admin-accent: var(--primary);
+  --color-admin-accent-fg: var(--primary-foreground);
+  --color-admin-ring: var(--ring);
+  --color-surface: var(--card);
+  --color-surface-warm: var(--muted);
+
+  /* admin / shadcn */
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-sidebar: var(--sidebar);
+  --color-topbar: var(--topbar);
+  --color-positive: var(--positive);
+  --color-negative: var(--negative);
+  --color-st-new: var(--st-new);
+  --color-st-menu: var(--st-menu);
+  --color-st-shopping: var(--st-shopping);
+  --color-st-chef: var(--st-chef);
+  --color-st-completed: var(--st-completed);
+  --color-st-cancelled: var(--st-cancelled);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-field-border: var(--field-border);
+
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
+  --font-serif: var(--font-geist-sans);
+
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  -webkit-text-size-adjust: 100%;
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-geist-sans), system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
 }
+
+:focus-visible {
+  outline: 2px solid var(--saffron);
+  outline-offset: 2px;
+}
+
+
+/* =====================================================================
+   ADMIN (Shopify-style surfaces)
+   ===================================================================== */
+
+/* Cards: 12px radius, no border, hairline shadow. Never nested. */
+.surface {
+  background: var(--card);
+  color: var(--card-foreground);
+  border-radius: var(--radius-lg);
+  box-shadow:
+    0 1px 0 rgba(0, 0, 0, 0.07),
+    0 0 0 1px rgba(0, 0, 0, 0.06);
+}
+.dark .surface {
+  box-shadow:
+    0 1px 0 rgba(0, 0, 0, 0.4),
+    0 0 0 1px rgba(255, 255, 255, 0.06);
+}
+
+/* Primary button: near-black gradient with the Shopify bevel. */
+.btn-primary {
+  background: linear-gradient(180deg, #3a3a3a, #2a2a2a);
+  color: #fff;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.2),
+    0 1px 0 rgb(0 0 0 / 0.4);
+}
+.dark .btn-primary {
+  background: #ffffff;
+  color: #1a1a1a;
+  box-shadow: none;
+}
+.btn-secondary {
+  background: var(--secondary);
+  color: var(--secondary-foreground);
+  box-shadow:
+    inset 0 -1px 0 rgb(0 0 0 / 0.1),
+    0 0 0 1px rgb(0 0 0 / 0.12),
+    0 1px 0 rgb(0 0 0 / 0.05);
+}
+.dark .btn-secondary {
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.12);
+}
+
+/* Admin base type: 13-14px. */
+.admin {
+  font-size: 0.8125rem;
+  line-height: 1.45;
+}
+.tnum {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
+
+
+
+/* =====================================================================
+   MARKETING v3: light, editorial, gallery-like (wrapper: .site)
+   Spec: design-system/MARKETING.md
+   ===================================================================== */
+.site {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-geist-sans), system-ui, sans-serif;
+  font-size: 1.125rem;
+  line-height: 1.65;
+  /* Larger reading sizes for the public site only (the admin keeps its own scale). */
+  --text-xs: 0.875rem;
+  --text-sm: 1rem;
+  --text-base: 1.125rem;
+  --text-lg: 1.25rem;
+  --text-xl: 1.5rem;
+}
+.site ::selection {
+  background: var(--saffron);
+  color: var(--paper);
+}
+.site :focus-visible {
+  outline: 2px solid var(--saffron);
+  outline-offset: 3px;
+}
+
+/* Display type: Geist, semibold. One saffron word per headline. */
+.h1,
+.h2 {
+  font-weight: 600;
+  letter-spacing: -0.035em;
+}
+.h1, .h2 { text-wrap: balance; }
+.h1 { font-size: clamp(2.5rem, 6vw, 4.5rem); line-height: 1.05; }
+.h2 { font-size: clamp(1.875rem, 3.6vw, 2.75rem); line-height: 1.1; }
+.h3 { font-size: clamp(1.375rem, 2vw, 1.75rem); line-height: 1.25; font-weight: 500; }
+.lead { font-size: clamp(1.1875rem, 1.6vw, 1.375rem); line-height: 1.55; color: var(--ink-2); max-width: 62ch; }
+.site em,
+.accent {
+  font-style: normal;
+  color: var(--saffron);
+}
+/* "01 — HOW IT WORKS" (ink-2, not ink-3: 13px text must pass AA) */
+.chapter {
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-size: 0.9375rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+
+/* Buttons: pill, 52px (48 mobile), arrow nudges 2px */
+.btn,
+.btn-line {
+  display: inline-flex;
+  min-height: 3rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.625rem;
+  border-radius: 0.75rem;
+  padding: 0 1.5rem;
+  font-weight: 500;
+  font-size: 1.0625rem;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: transform 0.15s var(--ease-out-expo), background-color 0.2s, border-color 0.2s;
+}
+@media (min-width: 768px) {
+  .btn, .btn-line { min-height: 3.25rem; }
+}
+.btn { background: linear-gradient(180deg, #3a3a3a, #2a2a2a); color: #fff; box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.2), 0 1px 0 rgb(0 0 0 / 0.4); }
+.btn:hover { background: linear-gradient(180deg, #444, #303030); }
+.dark .btn { background: #fff; color: #1a1a1a; box-shadow: none; }
+.dark .btn:hover { background: #e8e8e8; }
+.btn-line { border: 1px solid color-mix(in srgb, var(--ink) 15%, transparent); color: var(--ink); }
+.btn-line:hover { border-color: color-mix(in srgb, var(--ink) 40%, transparent); }
+.btn:active, .btn-line:active { transform: scale(0.98); }
+.btn .arrow, .btn-line .arrow { transition: transform 0.2s var(--ease-out-expo); }
+.btn:hover .arrow, .btn-line:hover .arrow { transform: translateX(2px); }
+
+/* Link: the underline draws in from the left, in saffron */
+.link-draw {
+  background: linear-gradient(var(--saffron), var(--saffron)) left bottom / 0 1px no-repeat;
+  transition: background-size 0.2s ease-out;
+  padding-bottom: 2px;
+}
+.link-draw:hover, .link-draw:focus-visible { background-size: 100% 1px; }
+
+/* Chip: 40px pill; selected = ink */
+.chip {
+  display: inline-flex;
+  min-height: 2.5rem;
+  align-items: center;
+  border-radius: 9999px;
+  border: 1px solid var(--line);
+  padding: 0 1.125rem;
+  font-size: 1.0625rem;
+  color: var(--ink-2);
+  cursor: pointer;
+  transition: border-color 0.2s, background-color 0.2s, color 0.2s;
+}
+.chip:hover { border-color: color-mix(in srgb, var(--ink) 30%, transparent); }
+.chip[aria-pressed="true"], .chip[aria-checked="true"] { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+
+/* Input: 56px, 14px radius, label sits ABOVE (never placeholder-as-label) */
+.field {
+  width: 100%;
+  min-height: 3.5rem;
+  border-radius: 0.75rem;
+  border: 1px solid var(--line);
+  background: var(--card);
+  padding: 0 1rem;
+  color: var(--ink);
+}
+.field::placeholder { color: var(--ink-3); }
+.field:focus-visible { outline: 2px solid var(--saffron); outline-offset: 0; border-color: transparent; }
+
+/* The one allowed shadow: the floating receipt. */
+.receipt-shadow { box-shadow: 0 1px 0 rgb(0 0 0 / 0.07), 0 0 0 1px rgb(0 0 0 / 0.06); }
+.dark .receipt-shadow { box-shadow: 0 0 0 1px rgb(255 255 255 / 0.08); }
+
+@media (prefers-reduced-motion: reduce) {
+  .btn, .btn-line, .link-draw, .chip { transition: none; }
+}
+
+/* Entrance + scroll reveal in plain CSS: no animation library on the home page. */
+@keyframes rise { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+.rise { animation: rise 500ms var(--ease-out-expo) both; }
+@keyframes slide-next { from { opacity: 0; transform: translateX(56px); } to { opacity: 1; transform: none; } }
+@keyframes slide-prev { from { opacity: 0; transform: translateX(-56px); } to { opacity: 1; transform: none; } }
+.slide-next { animation: slide-next 420ms var(--ease-out-expo) both; }
+.slide-prev { animation: slide-prev 420ms var(--ease-out-expo) both; }
+.rise-1 { animation-delay: 60ms; }
+.rise-2 { animation-delay: 120ms; }
+.rise-3 { animation-delay: 180ms; }
+.rise-4 { animation-delay: 240ms; }
+.reveal { opacity: 0; transform: translateY(16px); transition: opacity 500ms var(--ease-out-expo), transform 500ms var(--ease-out-expo); }
+.reveal.is-in { opacity: 1; transform: none; }
+.reveal-1 { transition-delay: 60ms; }
+.reveal-2 { transition-delay: 120ms; }
+@media (scripting: none) { .reveal { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .rise, .slide-next, .slide-prev { animation: none; }
+  .reveal { opacity: 1; transform: none; transition: none; }
+}
+
+/* Receipt rows print in once (InView adds .is-in on the parent .group). */
+.print-row { opacity: 0; transform: translateY(4px); transition: opacity 300ms ease-out, transform 300ms ease-out; }
+.group.is-in .print-row { opacity: 1; transform: none; }
+@media (scripting: none), (prefers-reduced-motion: reduce) {
+  .print-row { opacity: 1; transform: none; transition: none; }
+  .site * { transition-delay: 0s !important; }
+}
+
+/* Confirmation: one gentle "ding" of the bell. */
+@keyframes ding {
+  0% { transform: scale(0.85); opacity: 0; }
+  55% { transform: scale(1.08); opacity: 1; }
+  100% { transform: scale(1); opacity: 1; }
+}
+.ding { animation: ding 700ms var(--ease-out-expo) both; transform-origin: 50% 90%; }
+@media (prefers-reduced-motion: reduce) { .ding { animation: none; } }
+
+/* =====================================================================
+   ADMIN primitives (Polaris-style: calm, precise, quiet)
+   ===================================================================== */
+.a-card {
+  background: var(--card);
+  border-radius: 12px;
+  box-shadow: 0 1px 0 rgb(0 0 0 / 0.07), 0 0 0 1px rgb(0 0 0 / 0.06);
+}
+.dark .a-card { box-shadow: 0 0 0 1px rgb(255 255 255 / 0.08); }
+
+.a-btn {
+  display: inline-flex;
+  height: 2rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.375rem;
+  border-radius: 0.5rem;
+  padding: 0 0.75rem;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 150ms ease-out, opacity 150ms ease-out;
+}
+@media (max-width: 767px) { .a-btn { height: 2.5rem; } }
+.a-btn:disabled { opacity: 0.5; pointer-events: none; }
+.a-btn-primary {
+  background: linear-gradient(180deg, #3a3a3a, #2a2a2a);
+  color: #fff;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.2), 0 1px 0 rgb(0 0 0 / 0.4);
+}
+.a-btn-primary:hover { background: linear-gradient(180deg, #444, #303030); }
+.dark .a-btn-primary { background: #fff; color: #1a1a1a; box-shadow: none; }
+.dark .a-btn-primary:hover { background: #e8e8e8; }
+.a-btn-secondary {
+  background: var(--card);
+  color: var(--foreground);
+  box-shadow: 0 0 0 1px #d4d4d4, 0 1px 0 rgb(0 0 0 / 0.05);
+}
+.a-btn-secondary:hover { background: var(--accent); }
+.dark .a-btn-secondary { background: #303030; box-shadow: 0 0 0 1px rgb(255 255 255 / 0.12); }
+.a-btn-tertiary { color: var(--foreground); }
+.a-btn-tertiary:hover { background: var(--accent); }
+
+.a-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  border-radius: 9999px;
+  background: #ededed;
+  padding: 0.125rem 0.5rem;
+  font-size: 0.75rem;
+  font-weight: 500;
+  line-height: 1.25rem;
+  white-space: nowrap;
+}
+.dark .a-pill { background: #333; }
+
+.a-focus:focus-visible, .admin button:focus-visible, .admin a:focus-visible, .admin input:focus-visible, .admin [role="tab"]:focus-visible {
+  outline: 2px solid var(--saffron);
+  outline-offset: 2px;
+}
+.a-skeleton { background: linear-gradient(90deg, var(--border), var(--accent), var(--border)); background-size: 200% 100%; animation: a-shimmer 1.4s ease-in-out infinite; border-radius: 6px; }
+@keyframes a-shimmer { to { background-position: -200% 0; } }
+@media (prefers-reduced-motion: reduce) { .a-skeleton { animation: none; } }
+
+/* react-day-picker, tuned to the admin tokens */
+.admin .rdp-root { --rdp-accent-color: var(--primary); --rdp-accent-background-color: var(--accent); --rdp-day_button-border-radius: 8px; font-size: 0.8125rem; color: var(--foreground); }
+
+/* Buttons on the always-dark footer. */
+.footer-dark .btn { background: #fff; color: #1a1a1a; box-shadow: none; }
+.footer-dark .btn:hover { background: #e8e8e8; }
+.footer-dark .btn-line { border-color: rgb(255 255 255 / 0.25); color: #fff; }
+
+/* =====================================================================
+   HERO: full-bleed slideshow, preloader, word reveal
+   ===================================================================== */
+:root { --saffron-soft: #ff9a62; }
+@theme inline { --color-saffron-soft: var(--saffron-soft); --color-whatsapp: var(--whatsapp); }
+
+.preloader { animation: preload-out 500ms ease-in 1000ms forwards; }
+.preloader-bar { animation: preload-bar 900ms var(--ease-out-expo) both; }
+@keyframes preload-out { to { opacity: 0; visibility: hidden; } }
+@keyframes preload-bar { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+
+/* Words rise out of a mask. --d is set on the section (after the loader), --i is the word index. */
+.word { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: 0.12em; margin-bottom: -0.12em; }
+.word-in { display: inline-block; transform: translateY(115%); animation: word-up 900ms var(--ease-out-expo) forwards; animation-delay: calc(var(--d, 0.1s) + var(--i) * 80ms); }
+@keyframes word-up { to { transform: none; } }
+.hero-fade { opacity: 0; animation: rise 700ms var(--ease-out-expo) forwards; animation-delay: calc(var(--d, 0.1s) + var(--o, 0.5s)); }
+
+.hero-zoom { animation: hero-zoom 7s ease-out both; }
+@keyframes hero-zoom { from { transform: scale(1.07); } to { transform: scale(1); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .preloader { display: none; }
+  .word-in { transform: none; animation: none; }
+  .hero-fade { opacity: 1; animation: none; }
+  .hero-zoom { animation: none; }
+}
+@media (scripting: none) {
+  .preloader { display: none; }
+  .word-in { transform: none; animation: none; }
+  .hero-fade { opacity: 1; animation: none; }
+}
+
+/* Header over the hero photo: light controls, white primary button. */
+.on-hero .btn { background: #fff; color: #1a1a1a; box-shadow: none; }
+.on-hero .btn:hover { background: #ececec; }
+.on-hero .btn-line { border-color: rgb(255 255 255 / 0.4); color: #fff; }
+.on-hero .btn-line:hover { border-color: #fff; }
+
+/* Touch: enlarge hit areas of inline text links to ~44px without changing the layout. */
+.link-draw, .tap { position: relative; }
+.link-draw::after, .tap::after { content: ""; position: absolute; inset: -0.75rem -0.25rem; }

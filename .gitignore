@@ -30,8 +30,9 @@ yarn-debug.log*
 yarn-error.log*
 .pnpm-debug.log*
 
-# env files (can opt-in for committing if needed)
+# env files: never committed (deploy keys and secrets live here). Only the example is tracked.
 .env*
+!.env.example
 
 # vercel
 .vercel
@@ -39,3 +40,9 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+.next-build/
+
+# local tooling and scratch work (screenshots, test scripts, local Convex state)
+/.shots/
+/scripts/
+/.convex/
