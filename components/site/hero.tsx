@@ -5,10 +5,11 @@ import Image from "next/image";
 import { HERO_SLIDES as SLIDES } from "@/lib/hero-slides";
 import { cx } from "@/lib/cx";
 import { BellMark } from "@/components/brand/logo";
-import { CravingForm } from "./craving-form";
+import Link from "next/link";
+import { HERO } from "@/lib/content";
 
 const INTERVAL = 6000;
-const LINES = [["You", "crave", "it."], ["We", "cook", "it."]] as const;
+const LINES = [["Your", "cravings."], ["Our", "chefs."], ["Your", "home."]] as const;
 
 // The loader plays once per page load; moving back to the home page in-app skips it.
 let loaderPlayed = false;
@@ -33,7 +34,6 @@ export function Hero() {
   const [current, setCurrent] = useState(0);
   const [hover, setHover] = useState(false);
   const [seen, setSeen] = useState<number[]>([0, 1]);
-  const [value, setValue] = useState("");
   const [tick, setTick] = useState(0);
   const done = useCallback(() => setLoader(false), []);
 
@@ -66,37 +66,42 @@ export function Hero() {
         )}
         <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-b from-black/55 via-black/40 to-black/80" />
 
-        <div className="flex flex-1 flex-col px-6 pb-24 pt-24 md:px-13 md:pb-10 md:pt-28">
-          <div className="hero-fade mt-[8svh] md:flex md:justify-end" style={{ "--o": "0.5s" } as CSSProperties}>
-            <p className="max-w-[36ch] text-[1.0625rem] leading-relaxed text-white/80 md:text-base">
-              <strong className="font-semibold text-white">Craving something? Tell us.</strong> A professional chef cooks it at your home, office or venue.
-            </p>
-          </div>
-
+        <div className="flex flex-1 flex-col px-6 pb-20 pt-24 md:px-13 md:pb-10 md:pt-28">
           <div className="mt-auto flex flex-col gap-8 pt-10 md:flex-row md:items-end md:justify-between md:gap-10">
             <div>
-            <p className="hero-fade mb-4 text-[1.0625rem] font-medium uppercase tracking-[0.14em] text-white md:text-lg" style={{ "--o": "0.3s" } as CSSProperties}>
-              Your Cravings. Our Chefs. Your Home.
-            </p>
-            <h1 id="hero-h" className="h1 text-[clamp(2.75rem,7.5vw,6.5rem)]! leading-[1]! text-white">
-              {LINES.map((line, l) => (
-                <span key={l} className="block">
-                  {line.map((w, i) => (
-                    <Fragment key={w + i}>
-                      <span className="word">
-                        <span className={cx("word-in", w === "cook" && "text-saffron-soft")} style={{ "--i": l * 3 + i } as CSSProperties}>
-                          {w}
+              <p className="hero-fade mb-4 text-[1.0625rem] font-medium uppercase tracking-[0.14em] text-white md:text-lg" style={{ "--o": "0.3s" } as CSSProperties}>
+                {HERO.kicker}
+              </p>
+              <h1 id="hero-h" className="h1 text-[clamp(2.75rem,7.5vw,6.5rem)]! leading-[1]! text-white">
+                {LINES.map((line, l) => (
+                  <span key={l} className="block">
+                    {line.map((w, i) => (
+                      <Fragment key={w + i}>
+                        <span className="word">
+                          <span className={cx("word-in", w === "chefs." && "text-saffron-soft")} style={{ "--i": l * 2 + i } as CSSProperties}>
+                            {w}
+                          </span>
                         </span>
-                      </span>
-                      {i < line.length - 1 ? " " : ""}
-                    </Fragment>
-                  ))}
-                </span>
-              ))}
-            </h1>
+                        {i < line.length - 1 ? " " : ""}
+                      </Fragment>
+                    ))}
+                  </span>
+                ))}
+              </h1>
             </div>
             <div className="hero-fade w-full shrink-0 md:mr-14 md:w-[30rem]" style={{ "--o": "0.7s" } as CSSProperties}>
-              <CravingForm value={value} onChange={setValue} />
+              <div className="space-y-3 text-[1.0625rem] leading-relaxed text-white/85 md:text-base">
+                {HERO.intro.map((p) => (<p key={p}>{p}</p>))}
+              </div>
+              <div className="mt-6 flex flex-wrap gap-3">
+                <Link href="/book-a-chef" className="btn bg-none! bg-white! text-ink! hover:bg-white/90!">
+                  Book a Chef <span aria-hidden className="arrow">→</span>
+                </Link>
+                <Link href="/cuisine" className="btn-line border-white/50! text-white! hover:border-white!">
+                  Explore our cuisines
+                </Link>
+              </div>
+              <p className="mt-5 text-sm text-white/70">{HERO.small}</p>
             </div>
           </div>
         </div>

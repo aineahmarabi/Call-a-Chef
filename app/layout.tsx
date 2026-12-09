@@ -29,7 +29,7 @@ export const metadata: Metadata = {
   metadataBase: new URL(siteConfig.url),
   title: "Call a Chef — Your cravings. Our chefs. Your home.",
   description:
-    "Call a Chef is an on-demand professional culinary service that brings qualified chefs to your home, office or chosen venue in Nairobi. Not food delivery. You pay for the cooking, not a food mark-up.",
+    "Call a Chef is an on-demand professional culinary service that brings qualified chefs to your home, office or chosen venue in Nairobi. Your cravings. Our chefs. Your home.",
   applicationName: "Call a Chef",
   keywords: ["private chef Nairobi", "chef at home", "personal chef Kenya", "Swahili cuisine", "Coastal cuisine", "corporate dining", "on-demand chef"],
 };

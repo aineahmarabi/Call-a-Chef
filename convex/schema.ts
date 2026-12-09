@@ -4,9 +4,9 @@ import { authTables } from "@convex-dev/auth/server";
 
 export const statusV = v.union(
   v.literal("new"),
-  v.literal("menu_agreed"),
-  v.literal("shopping_list_sent"),
-  v.literal("chef_assigned"),
+  v.literal("pending_confirmation"),
+  v.literal("quotation_sent"),
+  v.literal("confirmed"),
   v.literal("completed"),
   v.literal("cancelled"),
 );
@@ -21,7 +21,7 @@ export const specialityV = v.union(
   v.literal("other"),
 );
 
-export const shoppingModeV = v.union(v.literal("we_shop"), v.literal("client_shops"));
+export const shoppingModeV = v.union(v.literal("we_shop"), v.literal("client_shops"), v.literal("discuss"));
 
 export const paymentMethodV = v.union(
   v.literal("cash"),
@@ -81,6 +81,9 @@ export default defineSchema({
     experience: v.optional(v.string()),
     expertise: v.optional(v.string()), // comma-separated
     credentials: v.optional(v.string()), // one per line
+    signatureDishes: v.optional(v.string()), // comma-separated
+    languages: v.optional(v.string()), // comma-separated
+    availability: v.optional(v.string()),
   }).index("by_active", ["active"]),
 
   /** Customer testimonials. Shown on the site only when consent is recorded AND showOnSite is on. */
@@ -227,6 +230,7 @@ export default defineSchema({
     tiktok: v.optional(v.string()),
     x: v.optional(v.string()),
     youtube: v.optional(v.string()),
+    linkedin: v.optional(v.string()),
     serviceArea: v.string(),
     currency: v.string(),
     pdfHeader: v.string(),

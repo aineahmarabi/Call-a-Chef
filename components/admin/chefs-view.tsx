@@ -44,7 +44,7 @@ function ChefSheet({ id, creating, onClose }: { id: Id<"chefs"> | null; creating
         if (!res.ok) throw new Error("Photo upload failed");
         photoStorageId = ((await res.json()) as { storageId: Id<"_storage"> }).storageId;
       }
-      const base = { name: String(fd.get("name")), phone: String(fd.get("phone")), specialities: specs, active: fd.get("active") === "on", notes: String(fd.get("notes") ?? "") || undefined, photoStorageId, showOnSite: fd.get("showOnSite") === "on", experience: String(fd.get("experience") ?? "").trim() || undefined, expertise: String(fd.get("expertise") ?? "").trim() || undefined, credentials: String(fd.get("credentials") ?? "").trim() || undefined };
+      const base = { name: String(fd.get("name")), phone: String(fd.get("phone")), specialities: specs, active: fd.get("active") === "on", notes: String(fd.get("notes") ?? "") || undefined, photoStorageId, showOnSite: fd.get("showOnSite") === "on", experience: String(fd.get("experience") ?? "").trim(), expertise: String(fd.get("expertise") ?? "").trim(), credentials: String(fd.get("credentials") ?? "").trim(), signatureDishes: String(fd.get("signatureDishes") ?? "").trim(), languages: String(fd.get("languages") ?? "").trim(), availability: String(fd.get("availability") ?? "").trim() };
       if (id) await update({ id, ...base });
       else await create(base);
       toast.success("Chef saved");
@@ -63,7 +63,7 @@ function ChefSheet({ id, creating, onClose }: { id: Id<"chefs"> | null; creating
       {(!id || data) && (
         <div className="space-y-6">
           <form key={id ?? "new"} onSubmit={onSubmit} className="space-y-3">
-            <Field label="Name" htmlFor="ch-name" tone="admin"><Input tone="admin" id="ch-name" name="name" defaultValue={chef?.name} required /></Field>
+            <Field label="Name" htmlFor="ch-name" tone="admin" hint="First name or approved professional name. This is what the website shows."><Input tone="admin" id="ch-name" name="name" defaultValue={chef?.name} required /></Field>
             <Field label="Phone" htmlFor="ch-phone" tone="admin" hint="e.g. 0712 345 678"><Input tone="admin" id="ch-phone" name="phone" defaultValue={chef ? toLocalDisplay(chef.phone) : ""} required /></Field>
             <fieldset>
               <legend className="mb-2 text-sm font-semibold">Specialities</legend>
@@ -90,7 +90,10 @@ function ChefSheet({ id, creating, onClose }: { id: Id<"chefs"> | null; creating
               <label className="flex min-h-10 items-center gap-2 text-sm"><input type="checkbox" name="showOnSite" defaultChecked={chef?.showOnSite ?? false} className="h-5 w-5 accent-primary" /> Show on the website (needs the chef’s consent and a photo)</label>
               <Field label="Experience" htmlFor="ch-exp" tone="admin" hint="e.g. 12 years cooking professionally"><Input tone="admin" id="ch-exp" name="experience" defaultValue={chef?.experience ?? ""} /></Field>
               <Field label="Areas of expertise" htmlFor="ch-expertise" tone="admin" hint="Separate with commas, e.g. Biriani, Seafood, Mahamri"><Input tone="admin" id="ch-expertise" name="expertise" defaultValue={chef?.expertise ?? ""} /></Field>
-              <Field label="Credentials" htmlFor="ch-cred" tone="admin" hint="One per line: qualifications, certificates, kitchens worked in"><Textarea tone="admin" id="ch-cred" name="credentials" defaultValue={chef?.credentials ?? ""} /></Field>
+              <Field label="Signature dishes" htmlFor="ch-sig" tone="admin" hint="Separate with commas, e.g. Pilau, Chicken Tikka Masala"><Input tone="admin" id="ch-sig" name="signatureDishes" defaultValue={chef?.signatureDishes ?? ""} /></Field>
+              <Field label="Languages spoken" htmlFor="ch-lang" tone="admin" hint="Optional. Separate with commas, e.g. English, Kiswahili"><Input tone="admin" id="ch-lang" name="languages" defaultValue={chef?.languages ?? ""} /></Field>
+              <Field label="Availability" htmlFor="ch-avail" tone="admin" hint="e.g. Weekends and evenings"><Input tone="admin" id="ch-avail" name="availability" defaultValue={chef?.availability ?? ""} /></Field>
+              <Field label="Credentials" htmlFor="ch-cred" tone="admin" hint="Only what has been verified. One per line: qualifications, certificates, kitchens worked in"><Textarea tone="admin" id="ch-cred" name="credentials" defaultValue={chef?.credentials ?? ""} /></Field>
             </fieldset>
             <Field label="Notes (internal)" htmlFor="ch-notes" tone="admin"><Textarea tone="admin" id="ch-notes" name="notes" defaultValue={chef?.notes ?? ""} /></Field>
             <Button type="submit" variant="admin" disabled={saving}>{saving ? "Saving…" : "Save chef"}</Button>

@@ -1,29 +1,20 @@
+import Link from "next/link";
 import { JsonLd } from "@/components/site/json-ld";
 import { PageHero } from "@/components/site/page-hero";
 import { Reveal } from "@/components/site/reveal";
 import { FinalCta } from "@/components/site/sections/final-cta";
-import { IngredientsPanel } from "@/components/site/sections/ingredients";
+import { IngredientOptions } from "@/components/site/sections/ingredients";
+import { STEPS, INGREDIENTS } from "@/lib/content";
 import { pageMeta } from "@/lib/seo";
 import { siteConfig } from "@/lib/site-config";
 
 export const metadata = pageMeta({
-  title: "How It Works — Call a Chef",
-  description: "Seven simple steps from craving to table: choose your dishes, set the date and place, agree the ingredients, confirm your quotation, and a professional chef cooks for you.",
+  title: "How It Works — Great Food in Four Simple Steps | Call a Chef",
+  description: "Tell us what you crave, select your chef, confirm your booking and sit back and enjoy. Great food in four simple steps.",
   path: "/how-it-works",
 });
 
-const STEPS = [
-  { t: "Choose your preferred cuisine and dishes." },
-  { t: "Indicate the number of guests." },
-  { t: "Select the date, time and cooking location." },
-  { t: "Indicate any dietary requirements or special instructions." },
-  { t: "Agree on the ingredients and shopping arrangements." },
-  { t: "Receive a quotation and confirm your booking." },
-  { t: "A professional chef arrives and prepares your meal." },
-] as const;
-
 export default function Page() {
-  const showReady = siteConfig.confirmed.ready || siteConfig.showUnconfirmed;
   return (
     <>
       <JsonLd
@@ -33,61 +24,42 @@ export default function Page() {
           name: "Private chef at home",
           provider: { "@type": "Organization", name: siteConfig.name, url: siteConfig.url },
           areaServed: siteConfig.serviceArea,
-          description: "A professional chef cooks the meal you choose in your own kitchen. You pay for labour only; ingredients are at cost.",
+          description: "A professional chef prepares the meal you choose at your home, office or agreed venue.",
         }}
       />
-      <PageHero crumb="How it works" path="/how-it-works" title="How does it work?" lead="You relax. We do the cooking!" />
+      <PageHero crumb="How it works" path="/how-it-works" title="Great food in four simple steps." lead="You choose the experience. We bring the chef. You enjoy the food." />
 
-      <section aria-label="The seven steps" className="mx-auto max-w-300 px-6 py-16 md:px-10 md:py-16">
+      <section aria-label="The four steps" className="mx-auto max-w-300 px-6 py-16 md:px-10 md:py-16">
         <ol className="border-b border-line">
           {STEPS.map((s, i) => (
-            <li key={s.t} className="grid gap-4 border-t border-line py-10 md:py-12 lg:grid-cols-12 lg:gap-6">
+            <li key={s.title} className="grid gap-4 border-t border-line py-10 md:py-12 lg:grid-cols-12 lg:gap-6">
               <Reveal className="contents">
-                <p className="font-mono text-4xl text-ink-3 md:text-5xl lg:col-span-2" aria-hidden>
-                  0{i + 1}
-                </p>
-                <h2 className="h3 text-[clamp(1.5rem,3vw,2.25rem)]! lg:col-span-9">
-                  <span className="sr-only">Step {i + 1}: </span>
-                  {s.t}
-                </h2>
+                <p className="font-mono text-4xl text-ink-3 md:text-5xl lg:col-span-2" aria-hidden>0{i + 1}</p>
+                <div className="lg:col-span-9">
+                  <h2 className="h3 text-[clamp(1.5rem,3vw,2.25rem)]!">
+                    <span className="sr-only">Step {i + 1}: </span>
+                    {s.title}
+                  </h2>
+                  <p className="mt-3 max-w-[56ch] text-lg text-ink-2">{s.text}</p>
+                </div>
               </Reveal>
             </li>
           ))}
         </ol>
+        <Link href="/book-a-chef" className="btn mt-10">
+          Book your chef now <span aria-hidden className="arrow">→</span>
+        </Link>
       </section>
 
       <section aria-labelledby="who-shops-h" className="mx-auto max-w-300 px-6 py-12 md:px-10 md:py-20">
-        <div className="rounded-xl bg-paper-2 px-6 py-16 md:px-14 md:py-16">
+        <div className="rounded-xl bg-paper-2 px-6 py-14 md:px-14 md:py-16">
           <Reveal>
-            <p className="chapter">Who shops?</p>
-            <h2 id="who-shops-h" className="h2 mt-5 max-w-[18ch]">
-              How do we handle ingredients?
-            </h2>
+            <p className="chapter">Ingredients & shopping arrangements</p>
+            <h2 id="who-shops-h" className="h2 mt-5 max-w-[20ch]">{INGREDIENTS.heading}</h2>
           </Reveal>
-          <IngredientsPanel />
+          <IngredientOptions />
         </div>
       </section>
-
-      {showReady && (
-        <section aria-labelledby="ready-h" className="mx-auto max-w-300 px-6 py-16 md:px-10 md:py-16">
-          <div className="lg:grid lg:grid-cols-12 lg:gap-6">
-            <div className="lg:col-span-5">
-              <p className="chapter">Before the day</p>
-              <h2 id="ready-h" className="h2 mt-5">
-                What you&rsquo;ll need to have ready.
-              </h2>
-              {!siteConfig.confirmed.ready && <p className="mt-4 font-mono text-xs text-saffron">[CLIENT TO CONFIRM]</p>}
-            </div>
-            <ul className="mt-10 lg:col-span-6 lg:col-start-7 lg:mt-0">
-              {siteConfig.ready.map((r) => (
-                <li key={r} className="border-t border-line py-5 text-lg last:border-b">
-                  {r}
-                </li>
-              ))}
-            </ul>
-          </div>
-        </section>
-      )}
 
       <FinalCta />
     </>

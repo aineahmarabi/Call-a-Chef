@@ -12,7 +12,7 @@ export const bookingInputSchema = z.object({
   guests: z.number().int().min(1, "At least 1 guest").max(50, "For more than 50 guests, please contact us"),
   occasion: z.string().max(80).optional(),
   dietary: z.string().max(500).optional(),
-  shoppingMode: z.enum(["we_shop", "client_shops"], { message: "Choose who does the shopping" }),
+  shoppingMode: z.enum(["we_shop", "client_shops", "discuss"], { message: "Choose how the ingredients will be sourced" }),
   name: z.string().trim().min(2, "Your name please").max(80),
   phone: z
     .string()

@@ -9,12 +9,13 @@ export type SummaryValues = {
   area?: string;
   occasion?: string;
   dietary?: string;
-  shoppingMode?: "we_shop" | "client_shops";
+  shoppingMode?: "we_shop" | "client_shops" | "discuss";
 };
 
-const SHOPPING: Record<"we_shop" | "client_shops", string> = {
-  we_shop: "We shop, you reimburse",
-  client_shops: "You shop, we send the list",
+const SHOPPING: Record<"we_shop" | "client_shops" | "discuss", string> = {
+  we_shop: "Call a Chef organises the shopping",
+  client_shops: "You provide the ingredients",
+  discuss: "To be discussed with our team",
 };
 
 /** The "Your request" receipt. Fills in as the person answers; never invents a price. */
@@ -50,7 +51,7 @@ export function Summary({ v, className = "", compact = false }: { v: SummaryValu
         <span>YOU PAY FOR</span>
         <span>THE COOKING</span>
       </div>
-      <p className={`${compact ? "mt-2" : "mt-4"} text-xs leading-relaxed text-ink-2`}>We send you the quote once we agree your menu. No mark-up on ingredients.</p>
+      <p className={`${compact ? "mt-2" : "mt-4"} text-xs leading-relaxed text-ink-2`}>You will receive a quotation for approval before your booking is confirmed.</p>
     </div>
   );
 }

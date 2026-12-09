@@ -8,29 +8,13 @@ export const siteConfig = {
   tagline: "Your Cravings. Our Chefs. Your Home.",
   hook: "You crave it. We cook it.",
   promise: "Exceptional food should be an everyday pleasure, not an occasional luxury.",
-  // [CLIENT TO CONFIRM] default text from the spec.
   serviceArea: "Nairobi and surrounding areas",
-  // [CLIENT TO CONFIRM] business hours. Hidden in production until set.
+  // Business hours. Hidden until set.
   hours: null as string | null,
   // Footer credit. Leave `url` empty until the link is known: the credit then shows without a link.
   credit: { name: "Marabi Made It", url: "https://marabimadeit.co.ke" as string },
-  // PLACEHOLDER: production URL for metadata / sitemap.
-  // Set NEXT_PUBLIC_SITE_URL, or on Vercel the production address is picked up automatically.
-  url:
-    process.env.NEXT_PUBLIC_SITE_URL ||
-    (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "http://localhost:3000"),
-  // [CLIENT TO CONFIRM] FAQ answers stay hidden in production until their text is confirmed.
-  showUnconfirmed: process.env.NODE_ENV !== "production",
-  // [CLIENT TO CONFIRM] Sections below stay hidden in production until `confirmed` is true.
-  confirmed: { ready: false, quote: false, payments: false },
-  ready: [
-    "Access to your kitchen at the agreed time",
-    "Basic cookware and serving dishes",
-    "The ingredients, if you chose to shop yourself",
-  ],
-  quoteNote:
-    "Your quote covers the chef's labour for the meal you agree with us. We confirm it with you before anything is cooked, and it never includes a mark-up on food.",
-  paymentMethods: ["M-Pesa", "Cash", "Bank transfer"],
+  // The live address. Set NEXT_PUBLIC_SITE_URL to change it (for example when a custom domain is connected).
+  url: process.env.NEXT_PUBLIC_SITE_URL || "https://call-a-chef.vercel.app",
   currency: "KES",
   timezone: "Africa/Nairobi",
   locale: "en-KE",
@@ -45,15 +29,31 @@ export function whatsappLink(message: string, number: string): string {
   return `https://wa.me/${digits}?text=${encodeURIComponent(message)}`;
 }
 
-/** Public navigation, shared by the header, the mobile menu and the footer. */
+/** Public navigation. `main` links also sit in the desktop header; the mobile menu lists them all. */
 export const navLinks = [
-  { href: "/services", label: "Services" },
-  { href: "/cuisine", label: "Cuisine" },
-  { href: "/chefs", label: "Our chefs" },
-  { href: "/gallery", label: "Gallery" },
+  { href: "/about", label: "About us", main: false },
+  { href: "/services", label: "Services", main: true },
+  { href: "/cuisine", label: "Cuisines", main: true },
+  { href: "/chefs", label: "Our chefs", main: true },
+  { href: "/experience", label: "The experience", main: true },
+  { href: "/how-it-works", label: "How it works", main: true },
+  { href: "/gallery", label: "Gallery", main: false },
+  { href: "/pricing", label: "Cost", main: false },
+  { href: "/faq", label: "FAQ", main: false },
+] as const;
+
+/** Footer quick links, in the client's order. */
+export const quickLinks = [
+  { href: "/", label: "Home" },
+  { href: "/about", label: "About us" },
+  { href: "/services", label: "Our services" },
+  { href: "/cuisine", label: "Our cuisines" },
+  { href: "/chefs", label: "Meet our chefs" },
+  { href: "/experience", label: "The Call a Chef experience" },
   { href: "/how-it-works", label: "How it works" },
-  { href: "/pricing", label: "Pricing" },
-  { href: "/faq", label: "FAQ" },
+  { href: "/faq", label: "Frequently asked questions" },
+  { href: "/book-a-chef", label: "Book a chef" },
+  { href: "/contact", label: "Contact us" },
 ] as const;
 
 export const siteOrigin = siteConfig.url.replace(/\/$/, "");

@@ -149,7 +149,7 @@ function Body({ id, d, settings }: { id: Id<"bookings">; d: Detail; settings: Se
       if (!r.ok) setWarn({ chefId, warnings: r.warnings });
       else {
         setWarn(null);
-        toast.success("Chef assigned");
+        toast.success("Confirmed");
       }
     } catch (e) {
       toast.error(errMsg(e));
@@ -224,7 +224,7 @@ function Body({ id, d, settings }: { id: Id<"bookings">; d: Detail; settings: Se
                   addressNotes: str(fd, "addressNotes"),
                   guests: num(fd, "guests"),
                   occasion: str(fd, "occasion") || undefined,
-                  shoppingMode: str(fd, "shoppingMode") as "we_shop" | "client_shops",
+                  shoppingMode: str(fd, "shoppingMode") as "we_shop" | "client_shops" | "discuss",
                 }),
               "Saved",
             );
@@ -253,6 +253,7 @@ function Body({ id, d, settings }: { id: Id<"bookings">; d: Detail; settings: Se
             <Select tone="admin" id="d-mode" name="shoppingMode" defaultValue={b.shoppingMode}>
               <option value="we_shop">We shop</option>
               <option value="client_shops">Client shops</option>
+              <option value="discuss">To be discussed</option>
             </Select>
           </Field>
           <Field label="Address notes" htmlFor="d-addr" tone="admin" className="sm:col-span-2">
@@ -377,7 +378,7 @@ function Body({ id, d, settings }: { id: Id<"bookings">; d: Detail; settings: Se
         </form>
       </Section>
 
-      <Section title={`Shopping list (${b.shoppingMode === "we_shop" ? "we shop" : "client shops"})`}>
+      <Section title={`Shopping list (${b.shoppingMode === "we_shop" ? "we shop" : b.shoppingMode === "discuss" ? "to be discussed" : "client shops"})`}>
         <div className="overflow-x-auto">
           <table className="w-full min-w-[520px] text-sm">
             <thead className="text-left text-xs text-admin-muted">

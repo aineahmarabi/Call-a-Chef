@@ -103,7 +103,7 @@ export function TodoCard({ todo }: { todo: Todo | undefined }) {
         { icon: Inbox, n: todo.newRequests, count: todo.newRequests, text: todo.newRequests === 1 ? "new booking request to review" : "new booking requests to review", href: "/admin/bookings?status=new" },
         { icon: CalendarDays, n: todo.needMenuSoon, count: todo.needMenuSoon, text: "bookings this week still need a menu", href: "/admin/bookings?filter=needs-menu" },
         { icon: ChefHat, n: todo.noChef, count: todo.noChef, text: "upcoming bookings have no chef", href: "/admin/bookings?filter=no-chef" },
-        { icon: ShoppingBasket, n: todo.shoppingNotSent, count: todo.shoppingNotSent, text: "menus agreed, shopping list not sent", href: "/admin/bookings?status=menu_agreed" },
+        { icon: ShoppingBasket, n: todo.shoppingNotSent, count: todo.shoppingNotSent, text: "bookings waiting for a quotation", href: "/admin/bookings?status=pending_confirmation" },
         { icon: Wallet, n: todo.labourOutstanding, count: formatKES(todo.labourOutstanding), text: "labour to collect", href: "/admin/bookings?filter=labour-owing" },
         { icon: AlertCircle, n: todo.ingredientsOutstanding, count: formatKES(todo.ingredientsOutstanding), text: "ingredient spend to be reimbursed", href: "/admin/bookings?filter=ingredients-owing" },
         { icon: Inbox, n: todo.unreadEnquiries, count: todo.unreadEnquiries, text: todo.unreadEnquiries === 1 ? "unread enquiry" : "unread enquiries", href: "/admin/enquiries" },

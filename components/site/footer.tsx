@@ -4,7 +4,8 @@ import { useSyncExternalStore } from "react";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { Logo } from "@/components/brand/logo";
-import { navLinks, siteConfig } from "@/lib/site-config";
+import { quickLinks, siteConfig, siteOrigin } from "@/lib/site-config";
+import { FOOTER, WHATSAPP } from "@/lib/content";
 import { socialLinks, telHref, waHref } from "@/lib/contact-types";
 import { toLocalDisplay } from "@/lib/phone";
 import { useContact } from "./contact-context";
@@ -21,7 +22,7 @@ const link = "inline-flex min-h-10 items-center transition-colors hover:text-whi
 
 export function Footer() {
   const contact = useContact();
-  const wa = waHref(contact.whatsappNumber, "Hi Call a Chef!");
+  const wa = waHref(contact.whatsappNumber, WHATSAPP.message);
   const tel = telHref(contact.phone);
   const social = socialLinks(contact);
   return (
@@ -30,45 +31,48 @@ export function Footer() {
         <div className="grid grid-cols-2 gap-x-6 gap-y-8 py-8 md:py-10 lg:grid-cols-4">
           <div className="col-span-2 space-y-3 lg:col-span-1">
             <Logo mono />
-            <p className={`${col} max-w-[26ch]`}>Your Cravings. Our Chefs. Your Home.</p>
+            <p className={`${col} max-w-[26ch] font-medium text-white!`}>{FOOTER.tagline}</p>
+            <p className={`${col} max-w-[26ch]`}>{FOOTER.hook}</p>
+            <p className={`${col} max-w-[30ch] text-sm`}>{FOOTER.line}</p>
           </div>
-          <nav aria-label="Explore">
-            <p className="chapter text-white/60!">Explore</p>
-            <ul className={`${col} mt-3`}>
-              {navLinks.map((l) => (
+          <nav aria-label="Quick links" className="col-span-2 lg:col-span-1">
+            <p className="chapter text-white/60!">Quick links</p>
+            <ul className={`${col} mt-3 grid grid-cols-2 gap-x-6 lg:block`}>
+              {quickLinks.map((l) => (
                 <li key={l.href}><Link className={link} href={l.href}>{l.label}</Link></li>
               ))}
-            </ul>
-          </nav>
-          <nav aria-label="Book">
-            <p className="chapter text-white/60!">Call</p>
-            <ul className={`${col} mt-3`}>
-              <li><Link className={link} href="/book-a-chef">Book a Chef</Link></li>
-              <li><Link className={link} href="/contact">Contact</Link></li>
-              {wa && <li><a className={link} href={wa} target="_blank" rel="noopener noreferrer">WhatsApp</a></li>}
             </ul>
           </nav>
           <div className="col-span-2 lg:col-span-1">
             <p className="chapter text-white/60!">Get in touch</p>
             <ul className={`${col} mt-3`}>
+              <li><a className={link} href={siteOrigin}>{siteOrigin.replace(/^https?:\/\//, "")}</a></li>
+              {wa && <li><a className={link} href={wa} target="_blank" rel="noopener noreferrer">WhatsApp</a></li>}
               {tel && <li><a className={link} href={tel}>{toLocalDisplay(contact.phone)}</a></li>}
               {contact.email && <li><a className={link} href={`mailto:${contact.email}`}>{contact.email}</a></li>}
               <li className="py-1">{contact.serviceArea || siteConfig.serviceArea}</li>
               {siteConfig.hours && <li className="py-1">{siteConfig.hours}</li>}
             </ul>
           </div>
+          {social.length > 0 && (
+            <div className="col-span-2 lg:col-span-1">
+              <p className="chapter text-white/60!">Follow us</p>
+              <ul className={`${col} mt-3`}>
+                {social.map(({ name, url }) => (
+                  <li key={name}><a className={link} href={url} target="_blank" rel="noopener noreferrer">{name}</a></li>
+                ))}
+              </ul>
+            </div>
+          )}
         </div>
 
         <hr className="border-white/10" />
 
         <div className={`${col} flex flex-wrap items-center justify-between gap-x-8 gap-y-1 pr-16 pt-4 text-sm md:pr-20`}>
-          <p>© <Year /> Call a Chef. All rights reserved.</p>
+          <p>© <Year /> Call a Chef. All rights reserved. {FOOTER.tagline}</p>
           <ul className="flex flex-wrap gap-x-6">
             <li><Link className={link} href="/privacy">Privacy</Link></li>
             <li><Link className={link} href="/terms">Terms</Link></li>
-            {social.map(({ name, url }) => (
-              <li key={name}><a className={link} href={url} target="_blank" rel="noopener noreferrer">{name}</a></li>
-            ))}
           </ul>
         </div>
 

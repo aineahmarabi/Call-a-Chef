@@ -2,19 +2,19 @@ import { SERVICES } from "./services";
 
 export const BOOKING_STATUSES = [
   "new",
-  "menu_agreed",
-  "shopping_list_sent",
-  "chef_assigned",
+  "pending_confirmation",
+  "quotation_sent",
+  "confirmed",
   "completed",
   "cancelled",
 ] as const;
 export type BookingStatus = (typeof BOOKING_STATUSES)[number];
 
 export const STATUS_LABEL: Record<BookingStatus, string> = {
-  new: "New",
-  menu_agreed: "Menu agreed",
-  shopping_list_sent: "Shopping list sent",
-  chef_assigned: "Chef assigned",
+  new: "New Enquiry",
+  pending_confirmation: "Pending Confirmation",
+  quotation_sent: "Quotation Sent",
+  confirmed: "Confirmed",
   completed: "Completed",
   cancelled: "Cancelled",
 };
@@ -49,22 +49,14 @@ export const PAYMENT_METHOD_LABEL: Record<PaymentMethod, string> = {
   mpesa_stk: "M-Pesa STK",
 };
 
-export const SHOPPING_MODES = ["we_shop", "client_shops"] as const;
+export const SHOPPING_MODES = ["we_shop", "client_shops", "discuss"] as const;
 export type ShoppingMode = (typeof SHOPPING_MODES)[number];
 
 /** Cuisine chips on the booking form (Part 7.7, step 1). */
-export const CRAVINGS = [
-  "Biriani",
-  "Pilau",
-  "Mahamri & Mbaazi",
-  "Seafood",
-  "Coastal specialities",
-  "Traditional African",
-  "Indian",
-  "Asian",
-  "Continental",
-  "Something else",
-] as const;
+export const CRAVINGS = ["Swahili / Coastal", "Kenyan / African", "Indian", "Asian", "Continental", "Other"] as const;
+
+/** Dietary options on the booking form (Part 13, field 11). */
+export const DIETARY_OPTIONS = ["Vegetarian", "Vegan", "Halal", "Gluten-free", "Food allergies", "Other"] as const;
 
 /** Occasion select, from the seven services. `slug` is what /services links with (?occasion=<slug>). */
 export const OCCASION_OPTIONS = SERVICES.map((x) => ({ slug: x.slug, label: x.label }));

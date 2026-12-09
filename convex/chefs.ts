@@ -75,7 +75,21 @@ const chefFields = {
   experience: v.optional(v.string()),
   expertise: v.optional(v.string()),
   credentials: v.optional(v.string()),
+  signatureDishes: v.optional(v.string()),
+  languages: v.optional(v.string()),
+  availability: v.optional(v.string()),
 };
+
+/** The client sends "" for a cleared field (JSON drops undefined), so blanks become unset here. */
+const PUBLIC_TEXT = ["experience", "expertise", "credentials", "signatureDishes", "languages", "availability"] as const;
+function cleaned<T extends Record<string, unknown>>(a: T): T {
+  const out: Record<string, unknown> = { ...a };
+  for (const k of PUBLIC_TEXT) {
+    const x = out[k];
+    out[k] = typeof x === "string" && x.trim() ? x.trim() : undefined;
+  }
+  return out as T;
+}
 
 export const create = mutation({
   args: chefFields,
@@ -83,7 +97,7 @@ export const create = mutation({
     await requireAdmin(ctx);
     const phone = toE164(a.phone);
     if (!phone || !a.name.trim()) throw new Error("Name and a valid phone are required");
-    return await ctx.db.insert("chefs", { ...a, name: a.name.trim(), phone });
+    return await ctx.db.insert("chefs", { ...cleaned(a), name: a.name.trim(), phone });
   },
 });
 
@@ -93,7 +107,7 @@ export const update = mutation({
     await requireAdmin(ctx);
     const phone = toE164(a.phone);
     if (!phone) throw new Error("Invalid phone");
-    await ctx.db.patch(id, { ...a, phone });
+    await ctx.db.patch(id, { ...cleaned(a), phone });
   },
 });
 
@@ -135,6 +149,9 @@ export const publicList = query({
         experience: c.experience ?? "",
         expertise: (c.expertise ?? "").split(",").map((x) => x.trim()).filter(Boolean),
         credentials: (c.credentials ?? "").split(/\r?\n/).map((x) => x.trim()).filter(Boolean),
+        signatureDishes: (c.signatureDishes ?? "").split(",").map((x) => x.trim()).filter(Boolean),
+        languages: (c.languages ?? "").split(",").map((x) => x.trim()).filter(Boolean),
+        availability: c.availability ?? "",
         photoUrl: c.photoStorageId ? await ctx.storage.getUrl(c.photoStorageId) : null,
       })),
     );

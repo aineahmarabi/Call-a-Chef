@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { SERVICES } from "@/lib/services";
+import { SERVICES_INTRO } from "@/lib/content";
 import { Reveal } from "../reveal";
 
 /** Home: the seven services as one linked list. */
@@ -9,9 +10,11 @@ export function ServicesPreview() {
       <div className="lg:grid lg:grid-cols-12 lg:gap-6">
         <Reveal className="lg:col-span-5">
           <p className="chapter">Our services</p>
-          <h2 id="services-h" className="h2 mt-5 max-w-[14ch]">A chef for every <em>table</em>.</h2>
-          <p className="lead mt-6">Convenience, professional cooking, culinary variety and a personal touch, at home, in the office or at a venue you choose.</p>
-          <Link href="/services" className="link-draw mt-8 inline-block font-medium">All services →</Link>
+          <h2 id="services-h" className="h2 mt-5 max-w-[16ch]">{SERVICES_INTRO.heading}</h2>
+          <p className="lead mt-6">{SERVICES_INTRO.intro}</p>
+          <Link href="/services" className="btn mt-8">
+            Find a service for you <span aria-hidden className="arrow">→</span>
+          </Link>
         </Reveal>
         <ul className="mt-10 lg:col-span-6 lg:col-start-7 lg:mt-0">
           {SERVICES.map((s) => (

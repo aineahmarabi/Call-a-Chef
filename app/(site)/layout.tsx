@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import { Header } from "@/components/site/header";
 import { Footer } from "@/components/site/footer";
 import { WhatsAppFab } from "@/components/site/whatsapp-fab";
+import { BookCta } from "@/components/site/book-cta";
 import { ContactProvider } from "@/components/site/contact-context";
 import { getContact } from "@/lib/contact";
 
@@ -20,6 +21,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
       <Footer />
       <Suspense fallback={null}>
         <WhatsAppFab />
+        <BookCta />
       </Suspense>
     </div>
     </ContactProvider>

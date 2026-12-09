@@ -55,6 +55,7 @@ export function SettingsView() {
               instagram: link(fd.get("instagram")),
               facebook: link(fd.get("facebook")),
               tiktok: link(fd.get("tiktok")),
+              linkedin: link(fd.get("linkedin")),
               x: link(fd.get("x")),
               youtube: link(fd.get("youtube")),
             });

@@ -4,6 +4,7 @@ import { Reveal } from "@/components/site/reveal";
 import { FinalCta } from "@/components/site/sections/final-cta";
 import { SERVICES } from "@/lib/services";
 import { pageMeta } from "@/lib/seo";
+import { SERVICES_INTRO } from "@/lib/content";
 
 export const metadata = pageMeta({
   title: "Our Services — Private Chefs for Every Occasion | Call a Chef",
@@ -14,7 +15,7 @@ export const metadata = pageMeta({
 export default function Page() {
   return (
     <>
-      <PageHero crumb="Services" path="/services" title={<>A chef for every <em>table</em>.</>} lead="Professional culinary expertise, brought into your home, office or chosen venue. Not food delivery. Real cooking, by real chefs." />
+      <PageHero crumb="Services" path="/services" title={<>More than just a meal. <em>An entire culinary experience.</em></>} lead={SERVICES_INTRO.intro} />
 
       <section aria-label="Services" className="mx-auto max-w-300 px-6 py-12 md:px-10 md:py-16">
         <div className="lg:grid lg:grid-cols-12 lg:gap-6">
@@ -37,8 +38,9 @@ export default function Page() {
                   <p className="chapter">0{i + 1}</p>
                   <h2 className="mt-3 font-semibold text-[2rem] leading-tight tracking-[-0.01em] md:text-[2.5rem]">{s.title}</h2>
                   <p className="mt-4 max-w-[52ch] text-lg text-ink-2">{s.body}</p>
+                  {s.detail && <p className="mt-3 max-w-[52ch] text-lg text-ink-2">{s.detail}</p>}
                   <Link href={`/book-a-chef?occasion=${s.slug}`} className="link-draw mt-6 inline-block font-medium">
-                    Book a Chef for this →
+                    Book this service →
                   </Link>
                 </Reveal>
               </li>

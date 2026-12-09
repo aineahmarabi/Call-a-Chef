@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import type { BookingInput } from "@/lib/validators";
-import { CRAVINGS, MAX_GUESTS, OCCASION_OPTIONS, TIME_SLOTS } from "@/lib/constants";
+import { CRAVINGS, DIETARY_OPTIONS, MAX_GUESTS, OCCASION_OPTIONS, TIME_SLOTS } from "@/lib/constants";
 import { formatKeInput, toE164 } from "@/lib/phone";
 import { todayNairobi } from "@/lib/utils";
 import { waHref } from "@/lib/contact-types";
@@ -14,7 +14,7 @@ import { CloseIcon } from "../icons";
 import { Summary } from "./summary";
 
 const STORAGE_KEY = "cac-booking-v1";
-const STEPS = ["Craving", "When & where", "Ingredients", "Your details"] as const;
+const STEPS = ["Service & cuisine", "When & where", "Ingredients", "Your details"] as const;
 
 type Values = Omit<BookingInput, "shoppingMode" | "email" | "notes" | "addressNotes" | "occasion" | "dietary" | "cravingNotes" | "website"> & {
   shoppingMode?: BookingInput["shoppingMode"];
@@ -25,6 +25,8 @@ type Values = Omit<BookingInput, "shoppingMode" | "email" | "notes" | "addressNo
   dietary: string;
   cravingNotes: string;
   website: string;
+  dietTags: string[];
+  consent: boolean;
 };
 type Errors = Record<string, string>;
 
@@ -44,12 +46,14 @@ const DEFAULTS: Values = {
   email: "",
   notes: "",
   website: "",
+  dietTags: [],
+  consent: false,
 };
 
 const HEADINGS: Record<number, React.ReactNode> = {
   0: (
     <>
-      What are you <em>craving?</em>
+      What would you like us to <em>cook?</em>
     </>
   ),
   1: (
@@ -59,7 +63,7 @@ const HEADINGS: Record<number, React.ReactNode> = {
   ),
   2: (
     <>
-      Who does the <em>shopping?</em>
+      How should we handle the <em>ingredients?</em>
     </>
   ),
   3: (
@@ -72,7 +76,7 @@ const HEADINGS: Record<number, React.ReactNode> = {
 /** Turn the free text from the home page ("mahamri & mbaazi") into chips, keeping the words too. */
 function fromCravingParam(text: string): { cravings: string[]; cravingNotes: string } {
   const lower = text.toLowerCase();
-  const cravings = CRAVINGS.filter((c) => c !== "Something else" && lower.includes(c.toLowerCase().replace(" & ", " ").split(" ")[0]));
+  const cravings = CRAVINGS.filter((c) => c !== "Other" && lower.includes(c.toLowerCase().replace(" & ", " ").split(" ")[0]));
   const exact = CRAVINGS.some((c) => c.toLowerCase() === lower);
   return { cravings: cravings.length ? cravings : [], cravingNotes: exact ? "" : text };
 }
@@ -99,20 +103,25 @@ function writeStore(data: { values: unknown; step: number }) {
  */
 function check(step: number, v: Values, today: string): Errors {
   const e: Errors = {};
-  if (step === 0 && !v.cravings.length && !v.cravingNotes.trim()) e.cravings = "Pick at least one cuisine, or tell us what you would love to eat.";
+  if (step === 0) {
+    if (!v.occasion) e.occasion = "Choose the service you would like";
+    if (!v.cravings.length) e.cravings = "Pick at least one cuisine, or choose Other and tell us what you would love to eat.";
+  }
   if (step === 1) {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(v.eventDate)) e.eventDate = "Pick the date you would like us to cook";
     else if (today && v.eventDate < today) e.eventDate = "That date has already passed. Pick today or later.";
-    if (!v.eventTime) e.eventTime = "Pick a time that suits you";
-    if (v.area.trim().length < 2) e.area = "Tell us the area or estate, so we know where to send the chef";
+    if (!v.eventTime) e.eventTime = "Pick your preferred arrival time";
+    if (v.area.trim().length < 2) e.area = "Tell us your location or area, so we know where to send the chef";
     if (!(Number(v.guests) >= 1)) e.guests = "At least 1 guest";
     else if (Number(v.guests) > MAX_GUESTS) e.guests = "For more than 50 guests, please contact us";
   }
-  if (step === 2 && !v.shoppingMode) e.shoppingMode = "Choose who does the shopping";
+  if (step === 2 && !v.shoppingMode) e.shoppingMode = "Choose how the ingredients will be sourced";
   if (step === 3) {
     if (v.name.trim().length < 2) e.name = "Your name please";
     if (toE164(v.phone.trim()) === null) e.phone = "Enter a valid Kenyan mobile, e.g. 0712 345 678";
-    if (v.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.email)) e.email = "That email looks off";
+    if (!v.email.trim()) e.email = "Enter your email address so we can send your confirmation";
+    else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.email)) e.email = "That email looks off";
+    if (!v.consent) e.consent = "Please agree so we can use your details to respond to your request";
   }
   return e;
 }
@@ -218,7 +227,11 @@ function Flow() {
       const res = await fetch("/api/booking", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ ...v, guests: Number(v.guests) }),
+        body: JSON.stringify({
+          ...v,
+          guests: Number(v.guests),
+          dietary: [...v.dietTags, v.dietary.trim()].filter(Boolean).join(", "),
+        }),
       });
       const json = (await res.json().catch(() => ({}))) as { ref?: string; error?: string };
       if (!res.ok || !json.ref) throw new Error(json.error ?? "Something went wrong. Please try again, or contact us.");
@@ -245,7 +258,7 @@ function Flow() {
     guests,
     area: v.area,
     occasion: v.occasion,
-    dietary: v.dietary,
+    dietary: [...v.dietTags, v.dietary.trim()].filter(Boolean).join(", "),
     shoppingMode: v.shoppingMode,
   };
 
@@ -322,12 +335,25 @@ function Flow() {
             <h1 ref={heading} tabIndex={-1} className="h2 mt-4 scroll-mt-28 focus-visible:outline-none! lg:mt-2">
               {HEADINGS[step]}
             </h1>
+            {step === 0 && <p className="lead mt-4 max-w-[34rem] lg:mt-3">Let&rsquo;s get cooking! Tell us what you have in mind: a quiet dinner for two, a family gathering or a corporate event.</p>}
 
             <div className="mt-10 max-w-[34rem] space-y-8 lg:mt-5 lg:space-y-5">
               {step === 0 && (
                 <>
+                  <div>
+                    <label htmlFor="occasion" className="mb-2 block text-sm font-medium">
+                      Preferred service
+                    </label>
+                    <select id="occasion" aria-invalid={!!errors.occasion} aria-describedby={errors.occasion ? "occasion-err" : undefined} className="field" {...reg("occasion")}>
+                      <option value="">Choose a service</option>
+                      {OCCASION_OPTIONS.map((o) => (
+                        <option key={o.slug}>{o.label}</option>
+                      ))}
+                    </select>
+                    <Err id="occasion-err" msg={msg("occasion")} />
+                  </div>
                   <fieldset>
-                    <legend className="mb-3 text-sm font-medium">Pick any that sound good</legend>
+                    <legend className="mb-3 text-sm font-medium">Preferred cuisine <span className="text-ink-2">(pick any that sound good)</span></legend>
                     <ul className="flex flex-wrap gap-2">
                       {CRAVINGS.map((c) => {
                         const on = v.cravings.includes(c);
@@ -351,9 +377,9 @@ function Flow() {
                   </fieldset>
                   <div>
                     <label htmlFor="cravingNotes" className="mb-2 block text-sm font-medium">
-                      Tell us more <span className="text-ink-2">(dishes, preferences, dietary needs)</span>
+                      Dishes you have in mind <span className="text-ink-2">(optional)</span>
                     </label>
-                    <textarea id="cravingNotes" rows={4} className="field min-h-32! py-4 lg:min-h-24!" {...reg("cravingNotes")} />
+                    <textarea id="cravingNotes" rows={4} placeholder="A favourite dish or family recipe? Tell us and we will explore how to include it." className="field min-h-32! py-4 lg:min-h-24!" {...reg("cravingNotes")} />
                   </div>
                 </>
               )}
@@ -370,7 +396,7 @@ function Flow() {
                     </div>
                     <div>
                       <label htmlFor="eventTime" className="mb-2 block text-sm font-medium">
-                        Preferred time
+                        Preferred arrival time
                       </label>
                       <select id="eventTime" aria-invalid={!!errors.eventTime} aria-describedby={errors.eventTime ? "eventTime-err" : undefined} className="field" {...reg("eventTime")}>
                         <option value="">Choose a time</option>
@@ -417,7 +443,7 @@ function Flow() {
 
                   <div>
                     <label htmlFor="area" className="mb-2 block text-sm font-medium">
-                      Area or estate
+                      Location / Area
                     </label>
                     <input id="area" autoComplete="address-level2" placeholder="Kilimani" aria-invalid={!!errors.area} aria-describedby={errors.area ? "area-err" : undefined} className="field" {...reg("area")} />
                     <Err id="area-err" msg={msg("area")} />
@@ -428,34 +454,35 @@ function Flow() {
                     </label>
                     <input id="addressNotes" autoComplete="street-address" className="field" {...reg("addressNotes")} />
                   </div>
-                  <div>
-                    <label htmlFor="occasion" className="mb-2 block text-sm font-medium">
-                      Occasion <span className="text-ink-2">(optional)</span>
-                    </label>
-                    <select id="occasion" className="field" {...reg("occasion")}>
-                      <option value="">No particular occasion</option>
-                      {OCCASION_OPTIONS.map((o) => (
-                        <option key={o.slug}>{o.label}</option>
-                      ))}
-                    </select>
-                  </div>
-                  <div>
-                    <label htmlFor="dietary" className="mb-2 block text-sm font-medium">
-                      Dietary requirements and allergies <span className="text-ink-2">(optional)</span>
-                    </label>
-                    <textarea id="dietary" rows={3} placeholder="Vegetarian, no nuts, halal, gluten-free…" className="field min-h-28! py-4" {...reg("dietary")} />
-                  </div>
+                  <fieldset>
+                    <legend className="mb-3 text-sm font-medium">Dietary requirements <span className="text-ink-2">(optional)</span></legend>
+                    <ul className="flex flex-wrap gap-2">
+                      {DIETARY_OPTIONS.map((d) => {
+                        const on = v.dietTags.includes(d);
+                        return (
+                          <li key={d}>
+                            <button type="button" aria-pressed={on} className="chip" onClick={() => set("dietTags", on ? v.dietTags.filter((x) => x !== d) : [...v.dietTags, d])}>
+                              {d}
+                            </button>
+                          </li>
+                        );
+                      })}
+                    </ul>
+                    <label htmlFor="dietary" className="sr-only">Dietary details</label>
+                    <textarea id="dietary" rows={2} placeholder="Allergies or anything else we should know" className="field mt-3 min-h-20! py-4" {...reg("dietary")} />
+                  </fieldset>
                 </>
               )}
 
               {step === 2 && (
                 <fieldset>
-                  <legend className="sr-only">Who does the shopping</legend>
-                  <div role="radiogroup" aria-label="Who does the shopping" className="grid gap-4">
+                  <legend className="sr-only">Preferred ingredient arrangement</legend>
+                  <div role="radiogroup" aria-label="Preferred ingredient arrangement" className="grid gap-4">
                     {(
                       [
-                        ["we_shop", "We shop for you", "We prepare the list, buy every ingredient and you reimburse us at cost. No mark-up."],
-                        ["client_shops", "I’ll shop", "We send you a complete list with exact quantities. You buy where you prefer."],
+                        ["client_shops", "I will provide the ingredients", "You purchase the ingredients for your selected menu. Our chef arrives ready to cook."],
+                        ["we_shop", "CALL A CHEF should organise the shopping", "We buy the ingredients on your behalf. The cost and any shopping or delivery charges are agreed with you first."],
+                        ["discuss", "I would like to discuss this", "Not sure yet? Our team will talk it through with you."],
                       ] as const
                     ).map(([val, title, body]) => {
                       const on = v.shoppingMode === val;
@@ -480,7 +507,7 @@ function Flow() {
                     })}
                   </div>
                   <Err id="shoppingMode-err" msg={msg("shoppingMode")} />
-                  <p className="mt-6 text-ink-2">Either way, you pay us for the cooking. Ingredients are always separate.</p>
+                  <p className="mt-6 text-ink-2">Whichever option you choose, you stay in control of your menu, ingredients and overall experience.</p>
                 </fieldset>
               )}
 
@@ -488,14 +515,14 @@ function Flow() {
                 <>
                   <div>
                     <label htmlFor="name" className="mb-2 block text-sm font-medium">
-                      Your name
+                      Full name
                     </label>
                     <input id="name" autoComplete="name" aria-invalid={!!errors.name} aria-describedby={errors.name ? "name-err" : undefined} className="field" {...reg("name")} />
                     <Err id="name-err" msg={msg("name")} />
                   </div>
                   <div>
                     <label htmlFor="phone" className="mb-2 block text-sm font-medium">
-                      Phone
+                      Mobile number
                     </label>
                     <input
                       id="phone"
@@ -518,7 +545,7 @@ function Flow() {
                   </label>
                   <div>
                     <label htmlFor="email" className="mb-2 block text-sm font-medium">
-                      Email <span className="text-ink-2">(optional)</span>
+                      Email address
                     </label>
                     <input id="email" type="email" autoComplete="email" aria-invalid={!!errors.email} aria-describedby={errors.email ? "email-err" : undefined} className="field" {...reg("email")} />
                     <Err id="email-err" msg={msg("email")} />
@@ -528,6 +555,17 @@ function Flow() {
                       Additional instructions <span className="text-ink-2">(optional)</span>
                     </label>
                     <textarea id="notes" rows={3} className="field min-h-28! py-4" {...reg("notes")} />
+                  </div>
+                  <div>
+                    <label className="flex cursor-pointer items-start gap-3">
+                      <input id="consent" type="checkbox" className="mt-1 size-5 shrink-0 accent-[var(--ink)]" aria-invalid={!!errors.consent} aria-describedby={errors.consent ? "consent-err" : undefined} checked={v.consent} onChange={(e) => set("consent", e.target.checked)} />
+                      <span className="text-ink-2">
+                        I agree that Call a Chef may collect and use these details to respond to my request, as set out in the{" "}
+                        <Link href="/privacy" className="link-draw text-ink" target="_blank">Privacy Policy</Link> and{" "}
+                        <Link href="/terms" className="link-draw text-ink" target="_blank">Terms</Link>.
+                      </span>
+                    </label>
+                    <Err id="consent-err" msg={msg("consent")} />
                   </div>
                 </>
               )}
@@ -548,7 +586,7 @@ function Flow() {
                 <span />
               )}
               <button type="submit" disabled={submitting || !ready} className="btn disabled:opacity-60">
-                {last ? (submitting ? "Sending" : "Send my request") : "Continue"} <span aria-hidden className="arrow">→</span>
+                {last ? (submitting ? "Sending" : "Submit my booking request") : "Continue"} <span aria-hidden className="arrow">→</span>
               </button>
             </div>
           </div>

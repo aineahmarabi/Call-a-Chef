@@ -25,7 +25,7 @@ export type PdfData = {
   eventTime: string;
   area: string;
   guests: number;
-  shoppingMode: "we_shop" | "client_shops";
+  shoppingMode: "we_shop" | "client_shops" | "discuss";
   dishes: { name: string; servings: number }[];
   shopping: { name: string; qty: number; unit: string; estCost?: number }[];
   labour: { description: string; qty: number; unitPrice: number }[];
@@ -72,7 +72,7 @@ export function BookingPdf({ d }: { d: PdfData }) {
           </View>
         ))}
 
-        <Text style={s.h2}>Shopping list ({d.shoppingMode === "we_shop" ? "we shop, you reimburse" : "you shop"})</Text>
+        <Text style={s.h2}>Shopping list ({d.shoppingMode === "we_shop" ? "we shop, you reimburse" : d.shoppingMode === "discuss" ? "to be agreed" : "you shop"})</Text>
         {d.shopping.length === 0 && <Text style={s.muted}>Coming shortly</Text>}
         {d.shopping.map((x, i) => (
           <View key={i} style={s.row}>

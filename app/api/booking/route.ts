@@ -15,6 +15,9 @@ export async function POST(req: Request) {
   if (typeof (body as { website?: unknown })?.website === "string" && (body as { website: string }).website.length > 0) {
     return NextResponse.json({ ref: "CAC-0000-0000" });
   }
+  const b = body as { email?: unknown; consent?: unknown };
+  if (typeof b?.email !== "string" || !b.email.trim()) return NextResponse.json({ error: "Enter your email address so we can send your confirmation" }, { status: 400 });
+  if (b.consent !== true) return NextResponse.json({ error: "Please agree so we can use your details to respond to your request" }, { status: 400 });
   const parsed = bookingInputSchema.safeParse(body);
   if (!parsed.success) return NextResponse.json({ error: parsed.error.issues[0]?.message ?? "Please check the form" }, { status: 400 });
   try {

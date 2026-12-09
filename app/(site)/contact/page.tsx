@@ -1,7 +1,8 @@
 import { ContactForm } from "@/components/site/contact-form";
 import { PageHero } from "@/components/site/page-hero";
 import { pageMeta } from "@/lib/seo";
-import { siteConfig } from "@/lib/site-config";
+import { siteConfig, siteOrigin } from "@/lib/site-config";
+import { CONTACT, WHATSAPP } from "@/lib/content";
 import { getContact } from "@/lib/contact";
 import { telHref, waHref } from "@/lib/contact-types";
 import { toLocalDisplay } from "@/lib/phone";
@@ -10,17 +11,18 @@ export const metadata = pageMeta({ title: "Contact — Call a Chef", description
 
 export default async function Page() {
   const contact = await getContact();
-  const wa = waHref(contact.whatsappNumber, "Hi Call a Chef!");
+  const wa = waHref(contact.whatsappNumber, WHATSAPP.message);
   const tel = telHref(contact.phone);
   // Only what is filled in under Admin > Settings is listed.
   const rows: (readonly [string, string, string, boolean])[] = [
-    ...(wa ? ([["WhatsApp", "Message us", wa, true]] as const) : []),
-    ...(tel ? ([["Call", toLocalDisplay(contact.phone), tel, false]] as const) : []),
+    ["Website", siteOrigin.replace(/^https?:\/\//, ""), siteOrigin, false],
     ...(contact.email ? ([["Email", contact.email, `mailto:${contact.email}`, false]] as const) : []),
+    ...(tel ? ([["Telephone", toLocalDisplay(contact.phone), tel, false]] as const) : []),
+    ...(wa ? ([["WhatsApp", "Chat with us", wa, true]] as const) : []),
   ];
   return (
     <>
-      <PageHero crumb="Contact" path="/contact" title={<>Let&rsquo;s plan your <em>meal</em>.</>} lead={wa ? "The fastest way to reach us is WhatsApp. Or send a message and we'll get back to you." : "Send us a message and we'll get back to you."} />
+      <PageHero crumb="Contact" path="/contact" title={<>Let&rsquo;s talk <em>food</em>!</>} lead={`${CONTACT.body[0]} ${CONTACT.body[1]}`} />
       <section aria-label="Get in touch" className="mx-auto max-w-300 px-6 py-8 md:px-10 md:py-12">
         <div className="lg:grid lg:grid-cols-12 lg:gap-6">
           <div className="lg:col-span-6">
@@ -42,15 +44,16 @@ export default async function Page() {
                 <dt className="chapter">Service area</dt>
                 <dd className="mt-1">{contact.serviceArea || siteConfig.serviceArea}</dd>
               </div>
-              {(siteConfig.hours || siteConfig.showUnconfirmed) && (
+              {siteConfig.hours && (
                 <div>
                   <dt className="chapter">Hours</dt>
-                  <dd className="mt-1">{siteConfig.hours ?? "[CLIENT TO CONFIRM]"}</dd>
+                  <dd className="mt-1">{siteConfig.hours}</dd>
                 </div>
               )}
             </dl>
+            <a href="#message" className="btn mt-6 lg:hidden">{CONTACT.button} <span aria-hidden className="arrow">→</span></a>
           </div>
-          <div className="mt-10 lg:col-span-5 lg:col-start-8 lg:mt-0">
+          <div id="message" className="mt-10 scroll-mt-28 lg:col-span-5 lg:col-start-8 lg:mt-0">
             <ContactForm />
           </div>
         </div>

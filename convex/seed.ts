@@ -146,12 +146,12 @@ export const run = internalMutation({
       const cust = custIds[Math.floor(rand() * custIds.length)];
       const guests = Math.max(2, Math.round(2 + rand() * 14));
       const mode = rand() < 0.6 ? "we_shop" : "client_shops";
-      let status: "new" | "menu_agreed" | "shopping_list_sent" | "chef_assigned" | "completed" | "cancelled";
+      let status: "new" | "pending_confirmation" | "quotation_sent" | "confirmed" | "completed" | "cancelled";
       if (off < 0) status = rand() < 0.12 ? "cancelled" : "completed";
-      else if (off === 0) status = n % 2 === 0 ? "chef_assigned" : "shopping_list_sent";
-      else if (off <= 4) status = pick(["chef_assigned", "shopping_list_sent", "menu_agreed"] as const);
-      else status = pick(["new", "menu_agreed", "menu_agreed", "new"] as const);
-      const chefId = status === "chef_assigned" || status === "completed" || (status === "cancelled" && rand() < 0.4) ? chefIds[Math.floor(rand() * 7)] : undefined;
+      else if (off === 0) status = n % 2 === 0 ? "confirmed" : "quotation_sent";
+      else if (off <= 4) status = pick(["confirmed", "quotation_sent", "pending_confirmation"] as const);
+      else status = pick(["new", "pending_confirmation", "pending_confirmation", "new"] as const);
+      const chefId = status === "confirmed" || status === "completed" || (status === "cancelled" && rand() < 0.4) ? chefIds[Math.floor(rand() * 7)] : undefined;
       const created = Math.min(now - 600_000 * (n % 7), new Date(`${eventDate}T09:00:00+03:00`).getTime() - (3 + Math.floor(rand() * 10)) * 86_400_000);
       const ym = nairobiDateOf(created);
       const ref = `CAC-${ym.slice(2, 4)}${ym.slice(5, 7)}-${String(n).padStart(4, "0")}`;
@@ -184,20 +184,20 @@ export const run = internalMutation({
       if (status !== "new" && status !== "cancelled") {
         await ctx.db.insert("labourLines", { bookingId, description: "Chef labour (demo)", qty: 1, unitPrice: Math.round((3500 + guests * 250) / 100) * 100 });
       }
-      if (mode === "we_shop" && (status === "shopping_list_sent" || status === "chef_assigned" || status === "completed")) {
+      if (mode === "we_shop" && (status === "quotation_sent" || status === "confirmed" || status === "completed")) {
         const done = status === "completed";
         await ctx.db.insert("shoppingItems", { bookingId, name: dish.ing[0][0], qty: Math.round(dish.ing[0][1] * guests * 10) / 10, unit: dish.ing[0][2], estCost: 600 + guests * 40, actualCost: done ? 640 + guests * 40 : undefined, purchased: done });
         await ctx.db.insert("shoppingItems", { bookingId, name: dish.ing[1]?.[0] ?? "Spices", qty: Math.round((dish.ing[1]?.[1] ?? 1) * guests * 10) / 10, unit: dish.ing[1]?.[2] ?? "g", estCost: 900, actualCost: done ? 870 : undefined, purchased: done });
         if (done) await ctx.db.insert("expenses", { bookingId, description: "Market shopping (demo)", amount: 1510 + guests * 80, spentAt: created + 86_400_000 });
       }
-      if (status === "completed" || status === "chef_assigned") {
+      if (status === "completed" || status === "confirmed") {
         const lines = await ctx.db.query("labourLines").withIndex("by_booking", (q) => q.eq("bookingId", bookingId)).collect();
         const due = lines.reduce((t, l) => t + l.qty * l.unitPrice, 0);
         const paidAt = new Date(`${eventDate}T14:00:00+03:00`).getTime();
         const r = rand();
         if (status === "completed" && r < 0.72) await ctx.db.insert("payments", { bookingId, kind: "labour", method: pick(["mpesa_manual", "cash", "bank"] as const), amount: due, reference: `DEMO${1000 + n}`, paidAt });
         else if (status === "completed" && r < 0.88) await ctx.db.insert("payments", { bookingId, kind: "labour", method: "mpesa_manual", amount: Math.round(due / 2 / 100) * 100, reference: `DEMO${1000 + n}`, paidAt });
-        else if (status === "chef_assigned" && r < 0.5) await ctx.db.insert("payments", { bookingId, kind: "labour", method: "mpesa_manual", amount: Math.round(due / 2 / 100) * 100, reference: `DEMO${1000 + n}`, paidAt: Math.min(now - 3_600_000, paidAt) });
+        else if (status === "confirmed" && r < 0.5) await ctx.db.insert("payments", { bookingId, kind: "labour", method: "mpesa_manual", amount: Math.round(due / 2 / 100) * 100, reference: `DEMO${1000 + n}`, paidAt: Math.min(now - 3_600_000, paidAt) });
         if (status === "completed" && mode === "we_shop" && rand() < 0.65) {
           const spent = (await ctx.db.query("expenses").withIndex("by_booking", (q) => q.eq("bookingId", bookingId)).collect()).reduce((t, e) => t + e.amount, 0);
           if (spent > 0) await ctx.db.insert("payments", { bookingId, kind: "ingredient_reimbursement", method: "cash", amount: spent, paidAt });

@@ -2,12 +2,13 @@
 
 import { usePathname } from "next/navigation";
 import { waHref } from "@/lib/contact-types";
+import { WHATSAPP } from "@/lib/content";
 import { useContact } from "./contact-context";
 
 /** The round WhatsApp button: bottom-right on every public page. */
 export function WhatsAppFab() {
   const pathname = usePathname();
-  const href = waHref(useContact().whatsappNumber, "Hi Call a Chef!");
+  const href = waHref(useContact().whatsappNumber, WHATSAPP.message);
   // No WhatsApp number in Admin > Settings: no button.
   if (!href) return null;
   // Same spot everywhere, except the booking page on phones, where the form needs the room.

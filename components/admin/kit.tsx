@@ -8,9 +8,9 @@ import { STATUS_LABEL, type BookingStatus } from "@/lib/constants";
 
 export const STATUS_COLOR: Record<BookingStatus, string> = {
   new: "var(--st-new)",
-  menu_agreed: "var(--st-menu)",
-  shopping_list_sent: "var(--st-shopping)",
-  chef_assigned: "var(--st-chef)",
+  pending_confirmation: "var(--st-menu)",
+  quotation_sent: "var(--st-shopping)",
+  confirmed: "var(--st-chef)",
   completed: "var(--st-completed)",
   cancelled: "var(--st-cancelled)",
 };

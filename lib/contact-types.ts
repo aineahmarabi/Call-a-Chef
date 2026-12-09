@@ -4,7 +4,7 @@ export type Contact = {
   phone: string;
   email: string;
   serviceArea: string;
-  socials: { instagram: string; facebook: string; tiktok: string; x: string; youtube: string };
+  socials: { instagram: string; facebook: string; tiktok: string; linkedin: string; x: string; youtube: string };
 };
 
 export const EMPTY_CONTACT: Contact = {
@@ -12,13 +12,14 @@ export const EMPTY_CONTACT: Contact = {
   phone: "",
   email: "",
   serviceArea: "",
-  socials: { instagram: "", facebook: "", tiktok: "", x: "", youtube: "" },
+  socials: { facebook: "", instagram: "", tiktok: "", linkedin: "", x: "", youtube: "" },
 };
 
 export const SOCIAL_LABEL: Record<keyof Contact["socials"], string> = {
-  instagram: "Instagram",
   facebook: "Facebook",
+  instagram: "Instagram",
   tiktok: "TikTok",
+  linkedin: "LinkedIn",
   x: "X",
   youtube: "YouTube",
 };

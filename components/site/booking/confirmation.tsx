@@ -2,7 +2,6 @@ import Link from "next/link";
 import { connection } from "next/server";
 import { api } from "@/convex/_generated/api";
 import { BellMark } from "@/components/brand/logo";
-import { siteConfig } from "@/lib/site-config";
 import { getContact } from "@/lib/contact";
 import { waHref } from "@/lib/contact-types";
 import { formatDate } from "@/lib/utils";
@@ -11,11 +10,10 @@ import { CopyRef } from "./copy-ref";
 import { WhatsAppGlyph } from "../icons";
 
 const NEXT = [
-  ["We agree the menu", "We plan it with you and confirm the number of guests."],
-  ["You get the shopping list", "Exact quantities, so you always know what goes into your food."],
-  ["Choose who shops", "We shop and you reimburse at cost, or you buy from the list."],
-  ["We send the right chef", "A specialist for your menu, matched to your booking."],
-  ["Enjoy", "Your meal is cooked fresh in your own kitchen."],
+  ["We discuss your requirements", "Menu, availability and the ingredient arrangement, agreed with you."],
+  ["You receive a quotation", "Chef's service fee and any ingredient, transport or staff costs, set out clearly for your approval."],
+  ["Your booking is confirmed", "Nothing is bought or cooked until you approve the quotation."],
+  ["Sit back and enjoy", "Your chef arrives at the agreed location and prepares your meal."],
 ] as const;
 
 export async function Confirmation({ refCode }: { refCode: string }) {
@@ -54,7 +52,7 @@ export async function Confirmation({ refCode }: { refCode: string }) {
     <section className="mx-auto max-w-300 px-6 pb-24 pt-32 text-center md:px-10 md:pt-40">
       <BellMark className="ding mx-auto size-16" />
       <h1 className="h1 mt-8">
-        Request <em>received.</em>
+        Thank you for choosing <em>Call a Chef!</em>
       </h1>
       <div className="mt-8 flex flex-wrap items-center justify-center gap-4">
         <p className="font-mono text-[2.5rem] leading-none tracking-tight tabular-nums" aria-label={`Reference ${b.ref}`}>
@@ -63,8 +61,8 @@ export async function Confirmation({ refCode }: { refCode: string }) {
         <CopyRef value={b.ref} />
       </div>
       <p className="lead mx-auto mt-8 max-w-[52ch]">
-        Thank you, {b.firstName}. We&rsquo;ll be in touch to agree your menu and send your shopping list.
-        {siteConfig.showUnconfirmed && <span className="mt-2 block font-mono text-xs text-saffron">[CLIENT TO CONFIRM response time]</span>}
+        Your booking request has been received. Our team will contact you shortly to discuss your requirements, menu, availability and quotation.
+        <span className="mt-2 block">We look forward to cooking for you!</span>
       </p>
       <p className="mx-auto mt-4 max-w-[52ch] text-ink-2">
         {b.cravings.length ? b.cravings.join(", ") : "Menu to be agreed"} for {b.guests}, {formatDate(b.eventDate)}, {b.eventTime}.
@@ -86,7 +84,7 @@ export async function Confirmation({ refCode }: { refCode: string }) {
         <ol className="mt-6">
           {NEXT.map(([t, d], i) => (
             <li key={t} className="grid grid-cols-[3rem_1fr] gap-2 border-t border-line py-5 last:border-b">
-              <span className="font-mono text-ink-2">0{i + 2}</span>
+              <span className="font-mono text-ink-2">0{i + 1}</span>
               <span>
                 <span className="block font-medium">{t}</span>
                 <span className="mt-1 block text-ink-2">{d}</span>

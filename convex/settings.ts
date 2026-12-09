@@ -11,7 +11,7 @@ export const get = query({
   },
 });
 
-const SOCIALS = ["instagram", "facebook", "tiktok", "x", "youtube"] as const;
+const SOCIALS = ["facebook", "instagram", "tiktok", "linkedin", "x", "youtube"] as const;
 
 /** Blank is allowed (it hides the item on the site). Anything else must be well formed: links are https only. */
 function checkContact(a: { whatsappNumber: string; phone?: string; email?: string } & Partial<Record<(typeof SOCIALS)[number], string>>) {
@@ -41,6 +41,7 @@ export const update = mutation({
     tiktok: v.optional(v.string()),
     x: v.optional(v.string()),
     youtube: v.optional(v.string()),
+    linkedin: v.optional(v.string()),
     serviceArea: v.string(),
     pdfHeader: v.string(),
     templateCustomer: v.optional(v.string()),
@@ -52,7 +53,7 @@ export const update = mutation({
     checkContact(a);
     // A blank value removes the field (an explicit undefined makes patch delete it), which hides it on the site.
     const blank = (x: string | undefined) => (x && x.trim() ? x.trim() : undefined);
-    a = { ...a, phone: blank(a.phone), email: blank(a.email), instagram: blank(a.instagram), facebook: blank(a.facebook), tiktok: blank(a.tiktok), x: blank(a.x), youtube: blank(a.youtube) };
+    a = { ...a, phone: blank(a.phone), email: blank(a.email), instagram: blank(a.instagram), facebook: blank(a.facebook), tiktok: blank(a.tiktok), linkedin: blank(a.linkedin), x: blank(a.x), youtube: blank(a.youtube) };
     const s = await ctx.db.query("settings").withIndex("by_key", (q) => q.eq("key", "singleton")).unique();
     if (s) await ctx.db.patch(s._id, a);
     else
@@ -87,7 +88,7 @@ export const publicContact = query({
       phone: s?.phone ?? "",
       email: s?.email ?? "",
       serviceArea: s?.serviceArea ?? "",
-      socials: { instagram: s?.instagram ?? "", facebook: s?.facebook ?? "", tiktok: s?.tiktok ?? "", x: s?.x ?? "", youtube: s?.youtube ?? "" },
+      socials: { instagram: s?.instagram ?? "", facebook: s?.facebook ?? "", tiktok: s?.tiktok ?? "", linkedin: s?.linkedin ?? "", x: s?.x ?? "", youtube: s?.youtube ?? "" },
     };
   },
 });

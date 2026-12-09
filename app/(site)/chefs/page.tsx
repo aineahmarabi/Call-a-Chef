@@ -7,12 +7,13 @@ import { FinalCta } from "@/components/site/sections/final-cta";
 import { api } from "@/convex/_generated/api";
 import { intakeClient, intakeSecret } from "@/lib/intake";
 import { pageMeta } from "@/lib/seo";
+import { CHEFS, WHATSAPP } from "@/lib/content";
 import { getContact } from "@/lib/contact";
 import { waHref } from "@/lib/contact-types";
 
 export const metadata = pageMeta({
-  title: "Our Chefs — Professionals You Can Welcome Home | Call a Chef",
-  description: "Meet the professional chefs who cook in your home: their specialities, expertise, experience and credentials.",
+  title: "Meet Our Chefs — Talented Chefs, Exceptional Food | Call a Chef",
+  description: "Every chef is screened. Every booking is managed. Every experience matters. Meet the culinary professionals behind Call a Chef.",
   path: "/chefs",
 });
 
@@ -45,6 +46,9 @@ async function Profiles() {
               <p className="mt-1 text-ink-2">{c.specialities.join(" · ")}</p>
               {c.expertise.length > 0 && <p className="mt-4">{c.expertise.join(", ")}</p>}
               {c.experience && <p className="mt-2 text-ink-2">{c.experience}</p>}
+              {c.signatureDishes.length > 0 && <p className="mt-2 text-ink-2"><span className="font-medium text-ink">Signature dishes: </span>{c.signatureDishes.join(", ")}</p>}
+              {c.languages.length > 0 && <p className="mt-2 text-ink-2"><span className="font-medium text-ink">Languages: </span>{c.languages.join(", ")}</p>}
+              {c.availability && <p className="mt-2 text-ink-2"><span className="font-medium text-ink">Availability: </span>{c.availability}</p>}
               {c.credentials.length > 0 && (
                 <ul className="mt-3 list-disc pl-5 text-ink-2">
                   {c.credentials.map((x) => (
@@ -61,17 +65,21 @@ async function Profiles() {
 }
 
 export default async function Page() {
-  const wa = waHref((await getContact()).whatsappNumber, "Hi Call a Chef, I would like to know more about your chefs.");
+  const wa = waHref((await getContact()).whatsappNumber, WHATSAPP.message);
   return (
     <>
-      <PageHero crumb="Our chefs" path="/chefs" title={<>The people who cook in your <em>home</em>.</>} lead="We mobilise the right culinary specialist for the dishes you choose. Professionals with the skills and passion for the food you love." />
+      <PageHero crumb="Our chefs" path="/chefs" title={<>Talented chefs. Exceptional food. <em>Memorable experiences.</em></>} lead={CHEFS.body[0]} />
 
       <Suspense fallback={null}>
         <Profiles />
       </Suspense>
 
       <section aria-labelledby="spec-h" className="mx-auto max-w-300 px-6 py-12 md:px-10 md:py-16">
-        <p className="chapter">Specialist chefs</p>
+        <div className="max-w-[60ch] space-y-4 text-lg text-ink-2">
+          {CHEFS.body.slice(1).map((t) => (<p key={t}>{t}</p>))}
+          <p className="font-medium text-ink">{CHEFS.commitment}</p>
+        </div>
+        <p className="chapter mt-16">Specialist chefs</p>
         <h2 id="spec-h" className="h2 mt-5 max-w-[18ch]">A chef for every cuisine.</h2>
         <ul className="mt-10 border-b border-line">
           {SPECIALITIES.map(([t, d]) => (
@@ -85,13 +93,13 @@ export default async function Page() {
           <p className="lead mt-10 max-w-[56ch]">
             Want to know who will cook for you?{" "}
             <a className="link-draw font-medium text-ink" href={wa} target="_blank" rel="noopener noreferrer">
-              Ask on WhatsApp
+              Chat with us on WhatsApp
             </a>
             .
           </p>
         )}
         <Link href="/book-a-chef" className="btn mt-10">
-          Book a Chef <span aria-hidden className="arrow">→</span>
+          Find your chef <span aria-hidden className="arrow">→</span>
         </Link>
       </section>
 

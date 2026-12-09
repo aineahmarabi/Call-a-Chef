@@ -3,8 +3,8 @@ import { BookingFlow } from "@/components/site/booking/booking-flow";
 import { pageMeta } from "@/lib/seo";
 
 export const metadata = pageMeta({
-  title: "Book a Chef — Tell us what you crave",
-  description: "Tell us what you crave. We agree the menu, prepare the shopping list and send a professional chef to cook in your kitchen.",
+  title: "Book a Chef — Let's Get Cooking | Call a Chef",
+  description: "Tell us what you have in mind: a quiet dinner for two, a family gathering or a corporate event. Submit your booking request and our team will contact you with a quotation.",
   path: "/book-a-chef",
 });
 

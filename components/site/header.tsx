@@ -57,7 +57,7 @@ export function Header() {
 
         <nav aria-label="Main" className="hidden xl:absolute xl:left-1/2 xl:top-1/2 xl:block xl:-translate-x-1/2 xl:-translate-y-1/2">
           <ul className="flex items-center gap-9">
-            {navLinks.filter((l) => l.href !== "/faq" && l.href !== "/pricing").map((l) => {
+            {navLinks.filter((l) => l.main).map((l) => {
               const active = pathname === l.href;
               return (
                 <li key={l.href} className="relative">

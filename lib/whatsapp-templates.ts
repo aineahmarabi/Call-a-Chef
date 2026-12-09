@@ -10,7 +10,7 @@ export type ShareData = {
   addressNotes?: string;
   guests: number;
   dietary?: string;
-  shoppingMode: "we_shop" | "client_shops";
+  shoppingMode: "we_shop" | "client_shops" | "discuss";
   dishes: { name: string; servings: number }[];
   shopping: { name: string; qty: number; unit: string; estCost?: number }[];
   labourTotal: number;
@@ -37,7 +37,7 @@ export function customerShareText(d: ShareData): string {
     "MENU",
     dishes,
     "",
-    d.shoppingMode === "we_shop" ? "SHOPPING LIST (we shop, you reimburse)" : "SHOPPING LIST (you shop)",
+    d.shoppingMode === "we_shop" ? "SHOPPING LIST (we shop, you reimburse)" : d.shoppingMode === "discuss" ? "SHOPPING LIST (to be agreed)" : "SHOPPING LIST (you shop)",
     list,
     est ? `Estimated ingredients: ${formatKES(est)} (paid separately, no mark-up)` : "",
     "",
@@ -56,7 +56,7 @@ export function chefJobText(d: ShareData): string {
     `Where: ${d.area}${d.addressNotes ? ` — ${d.addressNotes}` : ""}`,
     `Guests: ${d.guests}`,
     ...(d.dietary ? [`Dietary / allergies: ${d.dietary}`] : []),
-    `Groceries: ${d.shoppingMode === "we_shop" ? "we shop" : "client shops"}`,
+    `Groceries: ${d.shoppingMode === "we_shop" ? "we shop" : d.shoppingMode === "discuss" ? "to be discussed" : "client shops"}`,
     "",
     "Menu:",
     ...d.dishes.map((x) => `• ${x.name} (serves ${x.servings})`),

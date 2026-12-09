@@ -38,7 +38,7 @@ export default function Page() {
           h: "How we use it",
           body: [
             <ul key="l">
-              <li>To confirm your menu, prepare the shopping list and agree a quote.</li>
+              <li>To discuss your requirements, confirm your menu and send your quotation.</li>
               <li>To assign a chef and share the details they need to cook your meal.</li>
               <li>To contact you by phone, WhatsApp or email about your request.</li>
               <li>To keep records of past bookings, so repeat requests are quicker and any query can be resolved.</li>

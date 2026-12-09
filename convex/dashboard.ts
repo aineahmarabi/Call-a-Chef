@@ -6,7 +6,7 @@ import { requireAdmin } from "./helpers";
 import { addDays, dayCount, eachDay, nairobiBounds, nairobiDateOf, timeToMinutes } from "../lib/dates";
 
 const MAX_DAYS = 366;
-const OPEN = ["new", "menu_agreed", "shopping_list_sent", "chef_assigned"] as const;
+const OPEN = ["new", "pending_confirmation", "quotation_sent", "confirmed"] as const;
 
 function pct(cur: number, prev: number): number | null {
   if (prev === 0) return cur === 0 ? 0 : null;
@@ -103,7 +103,7 @@ export const home = query({
     ) as Record<(typeof OPEN)[number], Doc<"bookings">[]>;
     const weekEnd = addDays(today, 6);
     const needMenuSoon = byStatus.new.filter((b) => b.eventDate >= today && b.eventDate <= weekEnd).length;
-    const noChef = OPEN.filter((s) => s !== "chef_assigned")
+    const noChef = OPEN
       .flatMap((s) => byStatus[s])
       .filter((b) => b.eventDate >= today && !b.chefId).length;
     const [labourOwing, ingredientsOwing, unread] = await Promise.all([
@@ -139,7 +139,7 @@ export const home = query({
         newRequests: byStatus.new.length,
         needMenuSoon,
         noChef,
-        shoppingNotSent: byStatus.menu_agreed.length,
+        shoppingNotSent: byStatus.pending_confirmation.length,
         labourOutstanding,
         ingredientsOutstanding,
         unreadEnquiries: unread.length,

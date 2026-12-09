@@ -64,7 +64,7 @@ export function NewBookingSheet({ open, onOpenChange, onCreated }: { open: boole
           <Field label="Area" htmlFor="nb-area" tone="admin" error={errors.area?.message}><Input tone="admin" id="nb-area" {...register("area")} /></Field>
           <Field label="Guests" htmlFor="nb-guests" tone="admin" error={errors.guests?.message}><Input tone="admin" id="nb-guests" type="number" min={1} {...register("guests", { valueAsNumber: true })} /></Field>
           <Field label="Occasion" htmlFor="nb-occ" tone="admin"><Select tone="admin" id="nb-occ" {...register("occasion")}><option value="">—</option>{OCCASIONS.map((o) => <option key={o}>{o}</option>)}</Select></Field>
-          <Field label="Groceries" htmlFor="nb-mode" tone="admin"><Select tone="admin" id="nb-mode" {...register("shoppingMode")}><option value="we_shop">We shop</option><option value="client_shops">Client shops</option></Select></Field>
+          <Field label="Groceries" htmlFor="nb-mode" tone="admin"><Select tone="admin" id="nb-mode" {...register("shoppingMode")}><option value="we_shop">We shop</option><option value="client_shops">Client shops</option><option value="discuss">To be discussed</option></Select></Field>
         </div>
         <Field label="Address notes" htmlFor="nb-addr" tone="admin"><Textarea tone="admin" id="nb-addr" {...register("addressNotes")} /></Field>
         <Button type="submit" variant="admin" disabled={isSubmitting} className="w-full">Create booking</Button>
