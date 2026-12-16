@@ -97,7 +97,7 @@ export function Hero() {
                 <Link href="/book-a-chef" className="btn bg-none! bg-white! text-ink! hover:bg-white/90!">
                   Book a Chef <span aria-hidden className="arrow">→</span>
                 </Link>
-                <Link href="/cuisine" className="btn-line border-white/50! text-white! hover:border-white!">
+                <Link href="/cuisine" className="btn-line lg lg-clear lg-press border-white/30! text-white!">
                   Explore our cuisines
                 </Link>
               </div>

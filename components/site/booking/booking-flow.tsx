@@ -601,7 +601,7 @@ function Flow() {
 
       {/* Mobile: the summary folds into a bottom sheet. */}
       {/* Mobile: the summary folds into a bottom sheet (native dialog: focus trap and Escape come free). */}
-      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-paper px-6 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 lg:hidden">
+      <div className="fixed inset-x-0 bottom-0 z-30 lg lg-bar lg-top px-6 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 lg:hidden">
         <button type="button" onClick={() => sheet.current?.showModal()} className="flex min-h-11 w-full items-center justify-end gap-2 text-sm font-medium">
           <span>View your request</span>
           <span aria-hidden>→</span>

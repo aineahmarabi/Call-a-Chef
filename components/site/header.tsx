@@ -21,13 +21,16 @@ export function Header() {
   // The call button dials the "Call number" from Admin > Settings; without one it is not shown.
   const callHref = telHref(useContact().phone);
   const [solid, setSolid] = useState(false);
+  const [compact, setCompact] = useState(false);
   const [open, setOpen] = useState(false);
   const onHero = pathname === "/" && !solid;
 
-  // Transparent at the top; paper + blur + hairline after 24px. Always visible, on phones too.
+  // Liquid Glass capsule: clear glass over the hero, regular glass after 24px, and it draws in tighter once you scroll.
+  // Always visible, on phones too.
   useEffect(() => {
     const on = () => {
       setSolid(window.scrollY > 24);
+      setCompact(window.scrollY > 120);
     };
     on();
     window.addEventListener("scroll", on, { passive: true });
@@ -37,12 +40,19 @@ export function Header() {
   return (
     <header
       className={cn(
-        "fixed inset-x-0 top-0 z-40 transition-[transform,background-color,border-color] duration-300 border-b",
-        solid ? "border-line bg-paper/85 backdrop-blur-[12px]" : "border-transparent",
+        "pointer-events-none fixed inset-x-0 top-0 z-40 px-3 pt-3 md:px-6 md:pt-4",
         onHero && "on-hero text-white",
       )}
     >
-      <div className="flex h-16 items-center justify-between gap-4 px-6 md:h-[72px] md:gap-6 md:px-13">
+      <div
+        className={cn(
+          "glass-capsule pointer-events-auto relative mx-auto flex items-center justify-between gap-4 rounded-full px-5 md:gap-6 md:px-8",
+          compact ? "h-14 max-w-6xl" : "h-16 max-w-7xl md:h-[72px]",
+        )}
+      >
+        {/* Two glass layers cross-fade: clear over the hero photo, regular once the page scrolls. */}
+        <span aria-hidden className={cn("lg lg-clear lg-lens-wide lg-fill rounded-[inherit] transition-opacity duration-500", onHero ? "opacity-100" : "opacity-0")} />
+        <span aria-hidden className={cn("lg lg-lens-wide lg-fill rounded-[inherit] [--lg-a:0.68] transition-opacity duration-500", onHero ? "opacity-0" : "opacity-100")} />
         <Link href="/" aria-label="Call a Chef, home" className="shrink-0">
           <Logo mono={onHero} />
         </Link>
@@ -53,7 +63,7 @@ export function Header() {
               const active = pathname === l.href;
               return (
                 <li key={l.href} className="relative">
-                  <Link href={l.href} aria-current={active ? "page" : undefined} className={cn("link-draw text-[1.0625rem] font-medium transition-colors", onHero ? (active ? "text-white" : "text-white/80 hover:text-white") : active ? "text-ink" : "text-ink-2 hover:text-ink")}>
+                  <Link href={l.href} aria-current={active ? "page" : undefined} className={cn("link-draw whitespace-nowrap text-[1.0625rem] font-medium transition-colors", onHero ? (active ? "text-white" : "text-white/80 hover:text-white") : active ? "text-ink" : "text-ink-2 hover:text-ink")}>
                     {l.label}
                   </Link>
                   {active && <span aria-hidden className="absolute -bottom-2.5 left-1/2 size-[5px] -translate-x-1/2 rounded-full bg-saffron" />}
