@@ -4,6 +4,7 @@ import Link from "next/link";
 import { CORPORATE } from "@/lib/content";
 import { waHref } from "@/lib/contact-types";
 import { useContact } from "../contact-context";
+import { DishPhoto } from "../dish-photo";
 import { CheckIcon } from "../icons";
 import { Reveal } from "../reveal";
 
@@ -31,6 +32,7 @@ export function Corporate() {
           )}
         </Reveal>
         <Reveal className="mt-12 lg:col-span-5 lg:col-start-8 lg:mt-2">
+          <DishPhoto file="24.jpg" alt="A catered executive lunch laid out on a boardroom table" ratio="aspect-[3/2]" sizes="(min-width: 1024px) 480px, 100vw" className="mb-8" />
           <p className="font-medium">{CORPORATE.lead}</p>
           <ul className="mt-4">
             {CORPORATE.list.map((x) => (

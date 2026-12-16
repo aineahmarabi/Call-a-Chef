@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { EXPERIENCE } from "@/lib/content";
+import { DishPhoto } from "../dish-photo";
 import { Reveal } from "../reveal";
 
 function bookHref(p: { occasion: string; craving: string }) {
@@ -27,6 +28,7 @@ export function Experiences({ standalone = false }: { standalone?: boolean }) {
           <li key={p.title} className="flex">
             <Reveal className="flex w-full">
               <div className="flex w-full flex-col rounded-xl bg-card p-6 md:p-8">
+                <DishPhoto file={p.photo} alt={p.alt} ratio="aspect-[3/2]" sizes="(min-width: 1024px) 360px, (min-width: 768px) 50vw, 100vw" className="mb-6" />
                 <p className="chapter">Package {i + 1}</p>
                 <h3 className="mt-3 text-[1.75rem] font-semibold leading-tight">{p.title}</h3>
                 <div className="mt-4 space-y-3 text-ink-2">

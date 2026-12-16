@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { DishPhoto } from "@/components/site/dish-photo";
 import { PageHero } from "@/components/site/page-hero";
 import { Reveal } from "@/components/site/reveal";
 import { FinalCta } from "@/components/site/sections/final-cta";
@@ -11,6 +12,16 @@ export const metadata = pageMeta({
   description: "Private and personal chefs, family meals, romantic dinners, birthdays, small parties, corporate dining and special culinary experiences, cooked in your home or chosen venue.",
   path: "/services",
 });
+
+const PHOTOS: Record<string, { file: string; alt: string }> = {
+  "private-chef": { file: "15.jpg", alt: "Sliced steak with roasted vegetables and mashed potato on a home dining table" },
+  "romantic-dining": { file: "22.jpg", alt: "A candlelit dinner table for two with two plated meals and red wine" },
+  "family-gatherings": { file: "23.jpg", alt: "A family table with pilau, roast chicken, salad and chapati to share" },
+  celebrations: { file: "25.jpg", alt: "A birthday buffet on a garden table with samosas, skewers, rice and a cake" },
+  "everyday-meals": { file: "17.jpg", alt: "Ugali with sukuma wiki and beef stew on an enamel plate" },
+  "corporate-dining": { file: "24.jpg", alt: "A catered executive lunch laid out on a boardroom table" },
+  "cooking-experiences": { file: "26.jpg", alt: "Chopped vegetables, herbs and spices ready on a kitchen counter for a cooking lesson" },
+};
 
 export default function Page() {
   return (
@@ -39,6 +50,9 @@ export default function Page() {
                   <h2 className="mt-3 font-semibold text-[2rem] leading-tight tracking-[-0.01em] md:text-[2.5rem]">{s.title}</h2>
                   <p className="mt-4 max-w-[52ch] text-lg text-ink-2">{s.body}</p>
                   {s.detail && <p className="mt-3 max-w-[52ch] text-lg text-ink-2">{s.detail}</p>}
+                  {PHOTOS[s.slug] && (
+                    <DishPhoto file={PHOTOS[s.slug].file} alt={PHOTOS[s.slug].alt} ratio="aspect-[3/2]" sizes="(min-width: 1024px) 700px, 100vw" className="mt-6" />
+                  )}
                   <Link href={`/book-a-chef?occasion=${s.slug}`} className="link-draw mt-6 inline-block font-medium">
                     Book this service →
                   </Link>

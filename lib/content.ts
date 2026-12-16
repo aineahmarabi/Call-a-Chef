@@ -93,11 +93,11 @@ export const EXPERIENCE = {
   intro: "We understand that every occasion is different. That is why we offer personalised culinary experiences designed around your needs.",
   note: "All packages are customised according to the number of guests, menu selection, location and service requirements.",
   packages: [
-    { title: "The Romantic Table", text: ["A personalised dining experience for couples.", "Ideal for anniversaries, proposals, romantic evenings and intimate celebrations."], occasion: "romantic-dining", craving: "" },
-    { title: "The Family Table", text: ["A home dining experience designed for families who appreciate good food and quality time together."], occasion: "family-gatherings", craving: "" },
-    { title: "The Swahili Experience", text: ["Discover the authentic flavours of the Kenyan Coast through a carefully selected Swahili menu."], occasion: "", craving: "Swahili / Coastal" },
-    { title: "The Celebration Table", text: ["Professional culinary services for birthdays, graduations, family celebrations and private gatherings."], occasion: "celebrations", craving: "" },
-    { title: "The Executive Table", text: ["A premium dining experience for corporate executives, business meetings, visiting guests and professional entertaining."], occasion: "corporate-dining", craving: "" },
+    { title: "The Romantic Table", text: ["A personalised dining experience for couples.", "Ideal for anniversaries, proposals, romantic evenings and intimate celebrations."], occasion: "romantic-dining", craving: "", photo: "22.jpg", alt: "A candlelit dinner table for two" },
+    { title: "The Family Table", text: ["A home dining experience designed for families who appreciate good food and quality time together."], occasion: "family-gatherings", craving: "", photo: "23.jpg", alt: "A family table with dishes to share" },
+    { title: "The Swahili Experience", text: ["Discover the authentic flavours of the Kenyan Coast through a carefully selected Swahili menu."], occasion: "", craving: "Swahili / Coastal", photo: "12.jpg", alt: "Chicken biryani in a brass dish with fried onions and lemon" },
+    { title: "The Celebration Table", text: ["Professional culinary services for birthdays, graduations, family celebrations and private gatherings."], occasion: "celebrations", craving: "", photo: "25.jpg", alt: "A celebration buffet on a garden table" },
+    { title: "The Executive Table", text: ["A premium dining experience for corporate executives, business meetings, visiting guests and professional entertaining."], occasion: "corporate-dining", craving: "", photo: "24.jpg", alt: "A catered executive lunch on a boardroom table" },
   ],
 } as const;
 

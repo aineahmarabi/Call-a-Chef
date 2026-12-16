@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import dynamic from "next/dynamic";
@@ -21,20 +21,13 @@ export function Header() {
   // The call button dials the "Call number" from Admin > Settings; without one it is not shown.
   const callHref = telHref(useContact().phone);
   const [solid, setSolid] = useState(false);
-  const [hidden, setHidden] = useState(false);
   const [open, setOpen] = useState(false);
-  const last = useRef(0);
   const onHero = pathname === "/" && !solid;
 
-  // Transparent at the top; paper + blur + hairline after 24px; hides on scroll down, returns on scroll up.
+  // Transparent at the top; paper + blur + hairline after 24px. Always visible, on phones too.
   useEffect(() => {
     const on = () => {
-      const y = window.scrollY;
-      setSolid(y > 24);
-      if (Math.abs(y - last.current) > 6) {
-        setHidden(y > last.current && y > 160);
-        last.current = y;
-      }
+      setSolid(window.scrollY > 24);
     };
     on();
     window.addEventListener("scroll", on, { passive: true });
@@ -47,7 +40,6 @@ export function Header() {
         "fixed inset-x-0 top-0 z-40 transition-[transform,background-color,border-color] duration-300 border-b",
         solid ? "border-line bg-paper/85 backdrop-blur-[12px]" : "border-transparent",
         onHero && "on-hero text-white",
-        hidden && !open ? "-translate-y-full md:translate-y-0" : "translate-y-0",
       )}
     >
       <div className="flex h-16 items-center justify-between gap-4 px-6 md:h-[72px] md:gap-6 md:px-13">

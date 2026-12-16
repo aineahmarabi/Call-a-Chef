@@ -21,10 +21,23 @@ const PHOTOS: Record<string, Photo[]> = {
     { file: "09.jpg", alt: "Sweet golden dumplings with grated coconut in a clay bowl" },
     { file: "04.jpg", alt: "Whole grilled fish with a spiced sauce" },
   ],
-  african: [{ file: "10.jpg", alt: "Grilled meat skewers on a white plate" }],
+  african: [
+    { file: "10.jpg", alt: "Grilled meat skewers on a white plate" },
+    { file: "17.jpg", alt: "Ugali with sukuma wiki and beef stew on an enamel plate" },
+    { file: "21.jpg", alt: "Mukimo with grilled nyama choma and kachumbari" },
+  ],
   indian: [
     { file: "11.jpg", alt: "Butter chicken in a brass bowl with naan" },
     { file: "03.jpg", alt: "Chicken curry with white rice and naan" },
+  ],
+  asian: [
+    { file: "16.jpg", alt: "Stir-fried noodles with chicken and vegetables in a ceramic bowl" },
+    { file: "19.jpg", alt: "Thai green curry with chicken and aubergine and a bowl of jasmine rice" },
+  ],
+  continental: [
+    { file: "15.jpg", alt: "Sliced steak with roasted vegetables and mashed potato" },
+    { file: "18.jpg", alt: "A square portion of baked beef lasagne on a white plate" },
+    { file: "20.jpg", alt: "Whole grilled tilapia with lemon and a green salad" },
   ],
 };
 
@@ -56,13 +69,17 @@ export default function Page() {
               </Reveal>
               {photos.length > 0 && (
                 <ul className={`mt-10 grid gap-4 lg:col-span-6 lg:col-start-7 lg:mt-0 ${photos.length > 1 ? "sm:grid-cols-2" : ""}`}>
-                  {photos.map((p) => (
-                    <li key={p.file}>
+                  {photos.map((p, i) => {
+                    // An odd count leaves a gap in the two-column grid, so the first photo runs full width.
+                    const wide = photos.length > 1 && photos.length % 2 === 1 && i === 0;
+                    return (
+                    <li key={p.file} className={wide ? "sm:col-span-2" : ""}>
                       <Reveal>
-                        <DishPhoto file={p.file} alt={p.alt} ratio={photos.length > 1 ? "aspect-[4/5]" : "aspect-[4/3]"} sizes="(min-width: 1024px) 360px, (min-width: 640px) 50vw, 100vw" />
+                        <DishPhoto file={p.file} alt={p.alt} ratio={wide ? "aspect-[3/2]" : photos.length > 1 ? "aspect-[4/5]" : "aspect-[4/3]"} sizes={wide ? "(min-width: 1024px) 720px, 100vw" : "(min-width: 1024px) 360px, (min-width: 640px) 50vw, 100vw"} />
                       </Reveal>
                     </li>
-                  ))}
+                    );
+                  })}
                 </ul>
               )}
             </div>
