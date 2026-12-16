@@ -51,8 +51,8 @@ export function Header() {
         )}
       >
         {/* Two glass layers cross-fade: clear over the hero photo, regular once the page scrolls. */}
-        <span aria-hidden className={cn("lg lg-clear lg-lens-wide lg-fill rounded-[inherit] transition-opacity duration-500", onHero ? "opacity-100" : "opacity-0")} />
-        <span aria-hidden className={cn("lg lg-lens-wide lg-fill rounded-[inherit] [--lg-a:0.68] transition-opacity duration-500", onHero ? "opacity-0" : "opacity-100")} />
+        <span aria-hidden className={cn("lg lg-clear lg-rim lg-lens-wide lg-fill rounded-[inherit] transition-opacity duration-500", onHero ? "opacity-100" : "opacity-0")} />
+        <span aria-hidden className={cn("lg lg-rim lg-lens-wide lg-fill rounded-[inherit] [--lg-a:0.68] transition-opacity duration-500", onHero ? "opacity-0" : "opacity-100")} />
         <Link href="/" aria-label="Call a Chef, home" className="shrink-0">
           <Logo mono={onHero} />
         </Link>

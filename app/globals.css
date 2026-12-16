@@ -602,7 +602,38 @@ body {
 .lg-bar { box-shadow: inset 0 -1px 0 rgb(255 255 255 / 0.55), 0 1px 0 rgb(0 0 0 / 0.06), 0 14px 34px -18px rgb(0 0 0 / 0.28); }
 .lg-bar.lg-top { box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.7), 0 -1px 0 rgb(0 0 0 / 0.06), 0 -14px 34px -18px rgb(0 0 0 / 0.25); }
 .lg-bar::before { display: none; }
-.lg-panel { --lg-a: 0.74; --lg-blur: 30px; }
+/* The sidebar sheet: genuinely see-through. Low tint, strong saturation so the page glows through,
+   a lit rim, slight chromatic fringing at the edges, and an inner glow for thickness. */
+.lg-panel {
+  --lg-a: 0.26;
+  --lg-blur: 30px;
+  -webkit-backdrop-filter: blur(var(--lg-blur)) saturate(2.2) brightness(1.12);
+  backdrop-filter: blur(var(--lg-blur)) saturate(2.2) brightness(1.12);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.9),
+    inset 0 -1px 0 rgb(255 255 255 / 0.3),
+    inset 1.5px 0 5px rgb(140 190 255 / 0.35),
+    inset -1.5px 0 5px rgb(255 175 130 / 0.3),
+    inset 0 0 46px rgb(255 255 255 / 0.28),
+    0 28px 70px -18px rgb(0 0 0 / 0.38),
+    0 4px 14px rgb(0 0 0 / 0.12);
+}
+.lg-panel::before { opacity: 0.8; background: radial-gradient(90% 55% at var(--mx, 20%) var(--my, -4%), rgb(255 255 255 / 0.65), transparent 70%); }
+/* A thin lit rim that fades round the shape, like light caught on the edge of thick glass. */
+.lg-rim::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: inherit;
+  padding: 1.5px;
+  pointer-events: none;
+  background: linear-gradient(135deg, rgb(255 255 255 / 0.95), rgb(255 255 255 / 0.08) 38%, rgb(255 255 255 / 0.05) 62%, rgb(255 255 255 / 0.75));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+.lg-panel a, .lg-panel nav { text-shadow: 0 0 14px rgb(255 255 255 / 0.7); }
 /* Fluid press: swells under a pointer, settles with a little overshoot. */
 .lg-press { transition: scale 0.45s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.3s ease, box-shadow 0.3s ease; }
 @media (hover: hover) { .lg-press:hover { scale: 1.03; } }
@@ -619,7 +650,8 @@ body {
 }
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
   .lg, .btn.lg-dark { -webkit-backdrop-filter: none; backdrop-filter: none; background: var(--paper); box-shadow: 0 0 0 1px var(--line); }
-  .lg::before { display: none; }
+  .lg::before, .lg-rim::after { display: none; }
+  .lg-panel { -webkit-backdrop-filter: none; backdrop-filter: none; }
   .lg-clear { background: rgb(26 26 26 / 0.7); box-shadow: 0 0 0 1px rgb(255 255 255 / 0.4); }
   .lg-dark, .btn.lg-dark { background: #2a2a2a; }
   .lg-green { background: #0c783e; }
@@ -639,5 +671,5 @@ body {
 .glass-capsule { transition: height 0.55s cubic-bezier(0.34, 1.35, 0.64, 1), max-width 0.55s cubic-bezier(0.34, 1.35, 0.64, 1); }
 @media (prefers-reduced-motion: reduce) { .glass-capsule { transition: none; } }
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) { .lg-lens-wide, .lg-lens-btn { backdrop-filter: none; } }
-.lg-lens-panel { backdrop-filter: url(#lg-lens-panel) blur(var(--lg-blur)) saturate(1.8) brightness(1.04); }
+.lg-lens-panel { backdrop-filter: url(#lg-lens-panel) blur(var(--lg-blur)) saturate(2.2) brightness(1.12); }
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) { .lg-lens-panel { backdrop-filter: none; } }

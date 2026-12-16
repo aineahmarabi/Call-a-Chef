@@ -30,10 +30,10 @@ export function MobileMenu({ onClose }: { onClose: () => void }) {
   return (
     <Dialog.Root open onOpenChange={(o) => !o && close()}>
       <Dialog.Portal>
-        <Dialog.Overlay className={`fixed inset-0 z-50 bg-ink/30 backdrop-blur-[2px] transition-opacity duration-300 ${shown ? "opacity-100" : "opacity-0"}`} />
+        <Dialog.Overlay className={`fixed inset-0 z-50 bg-ink/10 transition-opacity duration-300 ${shown ? "opacity-100" : "opacity-0"}`} />
         <Dialog.Content
           aria-describedby={undefined}
-          className={`site fixed bottom-3 right-3 top-3 z-50 flex w-[calc(88%-0.75rem)] max-w-md flex-col rounded-[2rem] lg lg-panel lg-lens-panel px-7 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-4 transition-[translate,scale,opacity,filter] duration-500 ease-[cubic-bezier(0.34,1.3,0.64,1)] focus:outline-none ${shown ? "translate-x-0 scale-100 opacity-100 blur-0" : "translate-x-[110%] scale-95 opacity-0 blur-[6px]"}`}
+          className={`site fixed bottom-3 right-3 top-3 z-50 flex w-[calc(88%-0.75rem)] max-w-md flex-col rounded-[2rem] lg lg-panel lg-rim lg-lens-panel px-7 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-4 transition-[translate,scale,opacity,filter] duration-500 ease-[cubic-bezier(0.34,1.3,0.64,1)] focus:outline-none ${shown ? "translate-x-0 scale-100 opacity-100 blur-0" : "translate-x-[110%] scale-95 opacity-0 blur-[6px]"}`}
           onTouchStart={(e) => (touch.current = e.touches[0].clientX)}
           onTouchEnd={(e) => e.changedTouches[0].clientX - touch.current > 70 && close()}
         >
